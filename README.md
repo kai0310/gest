@@ -2,9 +2,34 @@
 
 [Pest](https://pestphp.com/)-style tests for Go.
 
-```go
-import . "github.com/kai0310/earwig"
+If you know Pest, you already know how to read this:
 
+<table>
+<tr><th>Pest</th><th>earwig</th></tr>
+<tr>
+<td>
+
+```php
+beforeEach(function () {
+    $this->cart = new Cart();
+});
+
+it('starts empty', function () {
+    expect($this->cart->items())->toBeEmpty();
+});
+
+it('rejects a quantity below one', function (int $quantity) {
+    expect(fn () => $this->cart->add('apple', 150, $quantity))
+        ->toThrow(InvalidQuantity::class);
+})->with([0, -1]);
+
+todo('applies a coupon');
+```
+
+</td>
+<td>
+
+```go
 func TestCart(t *testing.T) {
 	defer Suite(t)()
 
@@ -26,21 +51,17 @@ func TestCart(t *testing.T) {
 }
 ```
 
+</td>
+</tr>
+</table>
+
+The Go side needs one import, `import . "github.com/kai0310/earwig"`, and one line per test function, `defer Suite(t)()`.
+
 earwig sits on top of `go test`. Every `It` is an ordinary subtest, so `-run`, `-race`, `-cover`, your editor's test buttons and your existing tests all keep working. The library has no dependencies outside the standard library.
 
 It comes with a runner that prints results the way Pest does:
 
-```
-   PASS  github.com/kai0310/earwig/examples/cart
-  ✓ TestCart › it starts empty
-  ✓ TestCart › with two apples › it adds up the total
-  ✓ TestCart › it rejects a quantity below one with (0)
-  ✓ TestCart › it rejects a quantity below one with (-1)
-  … TestCart › applies a coupon → TODO
-
-  Tests:    1 todo, 4 passed
-  Duration: 0.17s
-```
+![The earwig command runs the tests of a package and shows a failed expectation with the lines around it](docs/demo.gif)
 
 When a test fails, it shows the difference and the line:
 
@@ -59,7 +80,7 @@ When a test fails, it shows the difference and the line:
 ```
 
 > [!NOTE]
-> earwig is at v0. The API may still change before v1.
+> earwig is at v0. The API may still change before v1. It is an independent project, not affiliated with Pest or Laravel.
 
 ## Install
 

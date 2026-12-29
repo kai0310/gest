@@ -8,6 +8,89 @@ go get github.com/kai0310/earwig/laravel
 
 It is a module of its own and needs Go 1.27, like Laravel Go itself.
 
+## Quick start in a new application
+
+These steps were run against an application made by `laravel new` with Laravel Go v0.7.0.
+
+```sh
+laravel new example-app --go
+cd example-app
+go get github.com/kai0310/earwig github.com/kai0310/earwig/laravel
+```
+
+A new application already has `tests.New` in `tests/tests.go`, which builds the application for a test. Tell earwig to use it, once for the package:
+
+```go
+// tests/feature/pest_test.go
+package feature_test
+
+import (
+	"testing"
+
+	"go.laravel.com/laraveltest"
+
+	. "github.com/kai0310/earwig/laravel"
+
+	"app/tests"
+)
+
+func init() {
+	Uses(func(t *testing.T) *laraveltest.Client {
+		return tests.New(t)
+	})
+}
+```
+
+Then write a test. This one covers what the two tests of a new application check, so delete `tests/feature/api_test.go` and replace `tests/feature/welcome_test.go` with it:
+
+```go
+package feature_test
+
+import (
+	"testing"
+
+	laravel "go.laravel.com"
+
+	. "github.com/kai0310/earwig"
+	. "github.com/kai0310/earwig/laravel"
+)
+
+func TestWelcome(t *testing.T) {
+	defer Suite(t)()
+
+	It("renders the welcome page", func() {
+		Get("/").AssertOK().AssertInertia("Welcome").AssertProp("laravelVersion", laravel.Version)
+	})
+
+	It("reports the version of Laravel", func() {
+		Get("/api/version").AssertOK().AssertJSON(map[string]string{"laravel": laravel.Version})
+	})
+
+	It("answers unknown pages with 404", func(path string) {
+		Get(path).AssertNotFound()
+	}).With("/missing", "/nope")
+}
+```
+
+Run it with `go test`, or with the earwig command:
+
+```sh
+go install github.com/kai0310/earwig/cmd/earwig@latest
+earwig ./tests/...
+```
+
+```
+   PASS  app/tests/feature
+  ✓ TestWelcome › it renders the welcome page 0.01s
+  ✓ TestWelcome › it reports the version of Laravel
+  ✓ TestWelcome › it answers unknown pages with 404 with ("/missing") 0.01s
+  ✓ TestWelcome › it answers unknown pages with 404 with ("/nope") 0.01s
+
+  Tests:    4 passed
+```
+
+The tests of a new application use the database that `DATABASE_URL` in `.env` names, PostgreSQL by default, so it has to be running. That is the same for tests written without earwig. earwig tests and ordinary tests can live in the same package, so you can move over one file at a time.
+
 ## Setup
 
 Say once per test package how the application is built. This is the counterpart of `tests/Pest.php`:
