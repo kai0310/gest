@@ -25,19 +25,19 @@ A new application already has `tests.New` in `tests/tests.go`, which builds the 
 package feature_test
 
 import (
-	"testing"
+    "testing"
 
-	"go.laravel.com/laraveltest"
+    "go.laravel.com/laraveltest"
 
-	. "github.com/kai0310/gest/laravel"
+    . "github.com/kai0310/gest/laravel"
 
-	"app/tests"
+    "app/tests"
 )
 
 func init() {
-	Uses(func(t *testing.T) *laraveltest.Client {
-		return tests.New(t)
-	})
+    Uses(func(t *testing.T) *laraveltest.Client {
+        return tests.New(t)
+    })
 }
 ```
 
@@ -47,28 +47,28 @@ Then write a test. This one covers what the two tests of a new application check
 package feature_test
 
 import (
-	"testing"
+    "testing"
 
-	laravel "go.laravel.com"
+    laravel "go.laravel.com"
 
-	. "github.com/kai0310/gest"
-	. "github.com/kai0310/gest/laravel"
+    . "github.com/kai0310/gest"
+    . "github.com/kai0310/gest/laravel"
 )
 
 func TestWelcome(t *testing.T) {
-	defer Suite(t)()
+    defer Suite(t)()
 
-	It("renders the welcome page", func() {
-		Get("/").AssertOK().AssertInertia("Welcome").AssertProp("laravelVersion", laravel.Version)
-	})
+    It("renders the welcome page", func() {
+        Get("/").AssertOK().AssertInertia("Welcome").AssertProp("laravelVersion", laravel.Version)
+    })
 
-	It("reports the version of Laravel", func() {
-		Get("/api/version").AssertOK().AssertJSON(map[string]string{"laravel": laravel.Version})
-	})
+    It("reports the version of Laravel", func() {
+        Get("/api/version").AssertOK().AssertJSON(map[string]string{"laravel": laravel.Version})
+    })
 
-	It("answers unknown pages with 404", func(path string) {
-		Get(path).AssertNotFound()
-	}).With("/missing", "/nope")
+    It("answers unknown pages with 404", func(path string) {
+        Get(path).AssertNotFound()
+    }).With("/missing", "/nope")
 }
 ```
 
@@ -100,19 +100,19 @@ Say once per test package how the application is built. This is the counterpart 
 package feature_test
 
 import (
-	"testing"
+    "testing"
 
-	"go.laravel.com/laraveltest"
+    "go.laravel.com/laraveltest"
 
-	. "github.com/kai0310/gest/laravel"
+    . "github.com/kai0310/gest/laravel"
 
-	"app/bootstrap"
+    "app/bootstrap"
 )
 
 func init() {
-	Uses(func(t *testing.T) *laraveltest.Client {
-		return laraveltest.New(t, bootstrap.Options(), laraveltest.RefreshDatabase)
-	})
+    Uses(func(t *testing.T) *laraveltest.Client {
+        return laraveltest.New(t, bootstrap.Options(), laraveltest.RefreshDatabase)
+    })
 }
 ```
 
@@ -122,32 +122,32 @@ func init() {
 package feature_test
 
 import (
-	"testing"
+    "testing"
 
-	"go.laravel.com/db"
+    "go.laravel.com/db"
 
-	. "github.com/kai0310/gest"
-	. "github.com/kai0310/gest/laravel"
+    . "github.com/kai0310/gest"
+    . "github.com/kai0310/gest/laravel"
 
-	"app/database/factories"
+    "app/database/factories"
 )
 
 func TestFlights(t *testing.T) {
-	defer Suite(t)()
+    defer Suite(t)()
 
-	It("redirects guests", func() {
-		Get("/flights").AssertRedirect("/login")
-	})
+    It("redirects guests", func() {
+        Get("/flights").AssertRedirect("/login")
+    })
 
-	It("books a flight", func() {
-		user := Create(factories.User)
+    It("books a flight", func() {
+        user := Create(factories.User)
 
-		ActingAs(&user)
+        ActingAs(&user)
 
-		PostJSON("/flights", map[string]string{"name": "LAX"}).AssertNoContent()
+        PostJSON("/flights", map[string]string{"name": "LAX"}).AssertNoContent()
 
-		AssertDatabaseHas("flights", db.Values{"name": "LAX"})
-	})
+        AssertDatabaseHas("flights", db.Values{"name": "LAX"})
+    })
 }
 ```
 
@@ -186,6 +186,42 @@ Fakes such as `mailtest.New` take the client:
 ```go
 mails := mailtest.New(App())
 ```
+
+## The `test` command
+
+`php artisan test` has a counterpart. Add the command to your application, in `commands/commands.go`:
+
+```go
+package commands
+
+import (
+    laravel "go.laravel.com"
+
+    "github.com/kai0310/gest/laravel/command"
+)
+
+var All = []laravel.Command{
+    &command.Test{},
+}
+```
+
+```sh
+laravel test
+laravel test --parallel
+laravel test --filter "welcome page" ./tests/feature
+laravel test --coverage --min=80
+laravel help test
+```
+
+It prints what the [`gest` command](cli.md) prints and takes [the same flags](cli.md#flags). Flags of `go test` go after `--`, because Laravel Go refuses flags a command does not declare:
+
+```sh
+laravel test ./tests/... -- -race -run TestWelcome
+```
+
+If Laravel Go ever gets a `test` command of its own, an application with both will not start; remove this one from the list then.
+
+The command runs `go test`, so it needs the Go command and the source of the application. It is for development and CI. In a deployed binary without Go it says so and exits.
 
 ## Good to know
 
