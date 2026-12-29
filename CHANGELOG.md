@@ -4,6 +4,8 @@ All notable changes are listed here. The project follows [Semantic Versioning](h
 
 ## Unreleased
 
+## 0.3.0 - 2026-12-29
+
 ### Added
 
 - The `gest` command takes the flags of Pest: `--filter`, `--exclude-filter`, `--group`, `--exclude-group`, `--todos`, `--dirty`, `--shard`, `--ci`, `--parallel` / `-p`, `--processes`, `--bail` / `--stop-on-failure`, `--order-by=random`, `--random-order-seed`, `--profile`, `--colors`, `--log-junit`, `--exactly` and `--coverage-html`. A value may follow its flag as the next argument.
