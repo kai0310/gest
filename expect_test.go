@@ -56,7 +56,7 @@ func TestExpectations(t *testing.T) {
 		"ToBe":                      {on(1, func(e *exp[int]) { e.ToBe(1) }), on(1, func(e *exp[int]) { e.ToBe(2) })},
 		"ToBe struct":               {on(point{1, 2}, func(e *exp[point]) { e.ToBe(point{1, 2}) }), on(point{1, 2}, func(e *exp[point]) { e.ToBe(point{}) })},
 		"ToBe pointer":              {on(nilPointer, func(e *exp[*point]) { e.ToBe(nil) }), on(&point{}, func(e *exp[*point]) { e.ToBe(&point{}) })},
-		"ToBe nil error":            {on(nilError, func(e *exp[error]) { e.ToBe(nil) }), on(error(wrapped), func(e *exp[error]) { e.ToBe(nil) })},
+		"ToBe nil error":            {on(nilError, func(e *exp[error]) { e.ToBe(nil) }), on(wrapped, func(e *exp[error]) { e.ToBe(nil) })},
 		"ToEqual":                   {on([]int{1}, func(e *exp[[]int]) { e.ToEqual([]int{1}) }), on([]int{1}, func(e *exp[[]int]) { e.ToEqual([]int{2}) })},
 		"ToEqual time":              {on(now, func(e *exp[time.Time]) { e.ToEqual(now.UTC().Round(0)) }), on(now, func(e *exp[time.Time]) { e.ToEqual(now.Add(1)) })},
 		"ToBeIn":                    {on(2, func(e *exp[int]) { e.ToBeIn([]int{1, 2}) }), on(3, func(e *exp[int]) { e.ToBeIn([]int{1, 2}) })},

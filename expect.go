@@ -346,39 +346,6 @@ func (e *Expectation[T]) ToThrow(wants ...any) *Expectation[T] {
 	return e.check(matchThrown(panicked, value, wants))
 }
 
-func checkThrown(wants []any) string {
-	for _, want := range wants {
-		switch want.(type) {
-		case string, error:
-		default:
-			return fmt.Sprintf("a panic is matched with a string or an error, not %T", want)
-		}
-	}
-
-	return ""
-}
-
-func matchThrown(panicked bool, value any, wants []any) (ok bool, want string) {
-	ok, want = panicked, "to throw"
-	for i, w := range wants {
-		if i > 0 {
-			want += " and"
-		}
-		want += " " + format(w)
-		if target, isError := w.(error); isError {
-			err, _ := value.(error)
-			ok = ok && errors.Is(err, target)
-		} else {
-			ok = ok && strings.Contains(fmt.Sprint(value), w.(string))
-		}
-	}
-	if panicked {
-		want += fmt.Sprintf(" (it threw: %v)", value)
-	}
-
-	return ok, want
-}
-
 // ToSatisfy checks the value with a function of your own. The description is
 // shown when the check fails.
 func (e *Expectation[T]) ToSatisfy(description string, ok func(got T) bool) *Expectation[T] {
@@ -388,42 +355,6 @@ func (e *Expectation[T]) ToSatisfy(description string, ok func(got T) bool) *Exp
 }
 
 var sized = []reflect.Kind{reflect.String, reflect.Slice, reflect.Array, reflect.Map, reflect.Chan}
-
-// same reports whether an element or a field is deeply equal to want. An
-// untyped nil is equal to a nil pointer, map, slice and so on.
-func same(v reflect.Value, want any) bool {
-	if want == nil {
-		return v.IsZero()
-	}
-
-	return equal(v.Interface(), want)
-}
-
-// equal reports whether two values are deeply equal. A number or a string of
-// another type is equal when its value is, and so are two times that are the
-// same instant.
-func equal(got, want any) bool {
-	want = align(got, want)
-	if g, isTime := got.(time.Time); isTime {
-		if w, isTime := want.(time.Time); isTime {
-			return g.Equal(w)
-		}
-	}
-
-	return reflect.DeepEqual(got, want)
-}
-
-func catch(fn func()) (panicked bool, value any) {
-	// runtime.Goexit, which t.FailNow calls, leaves value nil and is not a panic.
-	defer func() {
-		if value = recover(); value != nil {
-			panicked = true
-		}
-	}()
-	fn()
-
-	return false, nil
-}
 
 func (e *Expectation[T]) positive() *Expectation[T] {
 	if e.negated {
@@ -518,40 +449,4 @@ func (e *Expectation[T]) order(method string, want T) (order int, ordered bool) 
 	e.t.Fatalf("%s cannot compare %T with %T", method, e.got, want)
 
 	return 0, false
-}
-
-// compareNumbers compares two numbers of any kind by their value.
-func compareNumbers(a, b reflect.Value) (order int, ordered bool) {
-	float := func(v reflect.Value) float64 {
-		switch {
-		case v.CanInt():
-			return float64(v.Int())
-		case v.CanUint():
-			return float64(v.Uint())
-		}
-
-		return v.Float()
-	}
-	switch {
-	case a.CanFloat() || b.CanFloat():
-		x, y := float(a), float(b)
-
-		return cmp.Compare(x, y), x == x && y == y
-	case a.CanInt() && b.CanInt():
-		return cmp.Compare(a.Int(), b.Int()), true
-	case a.CanUint() && b.CanUint():
-		return cmp.Compare(a.Uint(), b.Uint()), true
-	case a.CanInt():
-		if a.Int() < 0 {
-			return -1, true
-		}
-
-		return cmp.Compare(uint64(a.Int()), b.Uint()), true
-	default:
-		if b.Int() < 0 {
-			return 1, true
-		}
-
-		return cmp.Compare(a.Uint(), uint64(b.Int())), true
-	}
 }

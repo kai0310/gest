@@ -1,3 +1,4 @@
 /earwig
+/cmd/earwig/earwig
 *.out
 .DS_Store

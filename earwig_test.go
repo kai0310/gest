@@ -185,9 +185,9 @@ func TestNestedGoroutines(t *testing.T) {
 	})
 }
 
-func goTest(t *testing.T, env []string, pkg string, args ...string) (string, error) {
+func goTest(t *testing.T, env []string, pkg string) (string, error) {
 	t.Helper()
-	cmd := exec.Command("go", append([]string{"test", "-count=1", "-v", pkg}, args...)...)
+	cmd := exec.Command("go", "test", "-count=1", "-v", pkg)
 	cmd.Env = append(os.Environ(), env...)
 	out, err := cmd.CombinedOutput()
 
