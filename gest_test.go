@@ -1,4 +1,4 @@
-package earwig_test
+package gest_test
 
 import (
 	"errors"
@@ -10,7 +10,7 @@ import (
 	"sync"
 	"testing"
 
-	. "github.com/kai0310/earwig"
+	. "github.com/kai0310/gest"
 )
 
 func TestOrder(t *testing.T) {
@@ -273,7 +273,7 @@ func TestFailures(t *testing.T) {
 			}
 		}
 		Expect(marks).ToBe(4)
-		Expect(out).Not.ToContain("must not be reached", "earwig.go:")
+		Expect(out).Not.ToContain("must not be reached", "gest.go:")
 		Expect(strings.Count(out, "after hook ran")).ToBe(5)
 	})
 }

@@ -8,9 +8,9 @@ import (
 	"strings"
 )
 
-const usage = `earwig runs "go test" and prints the results in a readable way.
+const usage = `gest runs "go test" and prints the results in a readable way.
 
-Usage: earwig [flags] [packages and go test flags]
+Usage: gest [flags] [packages and go test flags]
 
   --compact     print only packages, failures and the summary
   --coverage    print the coverage of each package
@@ -19,9 +19,9 @@ Usage: earwig [flags] [packages and go test flags]
   --version     print the version
   --help        print this help
 
-Everything else is passed to go test. Without packages, earwig tests ./...
+Everything else is passed to go test. Without packages, gest tests ./...
 
-  earwig ./cart -run TestCart -race
+  gest ./cart -run TestCart -race
 
 To keep the coverage profile, pass -coverprofile=FILE.
 `

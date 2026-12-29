@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	. "github.com/kai0310/earwig"
+	. "github.com/kai0310/gest"
 )
 
 func goTest(pkg string) string {

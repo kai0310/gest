@@ -1,9 +1,9 @@
 # Laravel Go
 
-`github.com/kai0310/earwig/laravel` wraps [`laraveltest`](https://pkg.go.dev/go.laravel.com/laraveltest), the testing package of [Laravel Go](https://go.laravel.com), so that a test does not have to pass a client around.
+`github.com/kai0310/gest/laravel` wraps [`laraveltest`](https://pkg.go.dev/go.laravel.com/laraveltest), the testing package of [Laravel Go](https://go.laravel.com), so that a test does not have to pass a client around.
 
 ```sh
-go get github.com/kai0310/earwig/laravel
+go get github.com/kai0310/gest/laravel
 ```
 
 It is a module of its own and needs Go 1.27, like Laravel Go itself.
@@ -15,10 +15,10 @@ These steps were run against an application made by `laravel new` with Laravel G
 ```sh
 laravel new example-app --go
 cd example-app
-go get github.com/kai0310/earwig github.com/kai0310/earwig/laravel
+go get github.com/kai0310/gest github.com/kai0310/gest/laravel
 ```
 
-A new application already has `tests.New` in `tests/tests.go`, which builds the application for a test. Tell earwig to use it, once for the package:
+A new application already has `tests.New` in `tests/tests.go`, which builds the application for a test. Tell gest to use it, once for the package:
 
 ```go
 // tests/feature/pest_test.go
@@ -29,7 +29,7 @@ import (
 
 	"go.laravel.com/laraveltest"
 
-	. "github.com/kai0310/earwig/laravel"
+	. "github.com/kai0310/gest/laravel"
 
 	"app/tests"
 )
@@ -51,8 +51,8 @@ import (
 
 	laravel "go.laravel.com"
 
-	. "github.com/kai0310/earwig"
-	. "github.com/kai0310/earwig/laravel"
+	. "github.com/kai0310/gest"
+	. "github.com/kai0310/gest/laravel"
 )
 
 func TestWelcome(t *testing.T) {
@@ -72,11 +72,11 @@ func TestWelcome(t *testing.T) {
 }
 ```
 
-Run it with `go test`, or with the earwig command:
+Run it with `go test`, or with the gest command:
 
 ```sh
-go install github.com/kai0310/earwig/cmd/earwig@latest
-earwig ./tests/...
+go install github.com/kai0310/gest/cmd/gest@latest
+gest ./tests/...
 ```
 
 ```
@@ -89,7 +89,7 @@ earwig ./tests/...
   Tests:    4 passed
 ```
 
-The tests of a new application use the database that `DATABASE_URL` in `.env` names, PostgreSQL by default, so it has to be running. That is the same for tests written without earwig. earwig tests and ordinary tests can live in the same package, so you can move over one file at a time.
+The tests of a new application use the database that `DATABASE_URL` in `.env` names, PostgreSQL by default, so it has to be running. That is the same for tests written without gest. gest tests and ordinary tests can live in the same package, so you can move over one file at a time.
 
 ## Setup
 
@@ -104,7 +104,7 @@ import (
 
 	"go.laravel.com/laraveltest"
 
-	. "github.com/kai0310/earwig/laravel"
+	. "github.com/kai0310/gest/laravel"
 
 	"app/bootstrap"
 )
@@ -126,8 +126,8 @@ import (
 
 	"go.laravel.com/db"
 
-	. "github.com/kai0310/earwig"
-	. "github.com/kai0310/earwig/laravel"
+	. "github.com/kai0310/gest"
+	. "github.com/kai0310/gest/laravel"
 
 	"app/database/factories"
 )

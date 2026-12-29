@@ -13,7 +13,7 @@ formatters:
   settings:
     goimports:
       local-prefixes:
-        - github.com/kai0310/earwig
+        - github.com/kai0310/gest
   exclusions:
     paths:
       # Tests check the line numbers of these files.
@@ -45,8 +45,8 @@ linters:
         - name: dot-imports
           arguments:
             - allowedPackages:
-                - github.com/kai0310/earwig
-                - github.com/kai0310/earwig/laravel
+                - github.com/kai0310/gest
+                - github.com/kai0310/gest/laravel
   exclusions:
     paths:
       # Fixtures that fail or misuse the library on purpose.

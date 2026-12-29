@@ -1,33 +1,33 @@
 # The runner
 
-`earwig` runs `go test` and prints the results in a readable way. It is optional: tests written with the library run with plain `go test` too, and `earwig` prints the results of any Go tests, not only those written with the library.
+`gest` runs `go test` and prints the results in a readable way. It is optional: tests written with the library run with plain `go test` too, and `gest` prints the results of any Go tests, not only those written with the library.
 
 ```sh
-go install github.com/kai0310/earwig/cmd/earwig@latest
+go install github.com/kai0310/gest/cmd/gest@latest
 ```
 
 ## Usage
 
 ```sh
-earwig                              # tests ./...
-earwig -race -count=1               # flags only: still ./...
-earwig ./cart -run TestCart -race   # everything else is passed to go test
-earwig --compact                    # only packages, failures and the summary
-earwig --coverage                   # coverage of each package
-earwig --min=80                     # fail when the total coverage is below 80%
-earwig -coverprofile=cover.out      # also keep the coverage profile
-earwig --no-color
-earwig --version
+gest                              # tests ./...
+gest -race -count=1               # flags only: still ./...
+gest ./cart -run TestCart -race   # everything else is passed to go test
+gest --compact                    # only packages, failures and the summary
+gest --coverage                   # coverage of each package
+gest --min=80                     # fail when the total coverage is below 80%
+gest -coverprofile=cover.out      # also keep the coverage profile
+gest --no-color
+gest --version
 ```
 
-Arguments that `earwig` does not know are passed to `go test` as they are, so packages, `-run`, `-race`, `-count`, `-tags`, `-timeout` and the rest work as usual.
+Arguments that `gest` does not know are passed to `go test` as they are, so packages, `-run`, `-race`, `-count`, `-tags`, `-timeout` and the rest work as usual.
 
 ## What it prints
 
 Each package is printed when it finishes:
 
 ```
-   PASS  github.com/kai0310/earwig/examples/cart
+   PASS  github.com/kai0310/gest/examples/cart
   ✓ TestCart › it starts empty
   ✓ TestCart › with two apples › it adds up the total
   - TestCart › it syncs with the bank → the sandbox is down
@@ -41,7 +41,7 @@ Each package is printed when it finishes:
 Failures follow, each with its output and the lines around the place it failed. That place is the first failed expectation, or else the last line the test reported:
 
 ```
-   FAILED  github.com/kai0310/earwig/examples/cart TestCart › it starts empty
+   FAILED  github.com/kai0310/gest/examples/cart TestCart › it starts empty
       cart_test.go:21: expected 1
           to be 0
 
@@ -59,8 +59,8 @@ Build errors and panics are shown as failures of the package or the test. A pani
 ## Coverage
 
 ```
-   93.4% github.com/kai0310/earwig
-   90.8% github.com/kai0310/earwig/cmd/earwig
+   93.4% github.com/kai0310/gest
+   90.8% github.com/kai0310/gest/cmd/gest
    92.1% total
 ```
 
@@ -72,7 +72,7 @@ The total counts statements across all the packages tested. `--min` and `-coverp
 |---|---|
 | 0 | every test passed, and the coverage is not below `--min` |
 | 1 | a test failed or did not finish, a package did not build, or the coverage is below `--min` |
-| 2 | `earwig` was called with a wrong flag, or could not start `go test` |
+| 2 | `gest` was called with a wrong flag, or could not start `go test` |
 
 ## Colors
 
@@ -80,7 +80,7 @@ Colors are used when the output is a terminal. `--no-color` or the [`NO_COLOR`](
 
 ## Stopping
 
-On Ctrl+C or `SIGTERM`, `earwig` stops `go test` and the tests it is running, and prints the results it has so far. A second signal kills tests that do not stop.
+On Ctrl+C or `SIGTERM`, `gest` stops `go test` and the tests it is running, and prints the results it has so far. A second signal kills tests that do not stop.
 
 ## In CI
 
@@ -88,5 +88,5 @@ On Ctrl+C or `SIGTERM`, `earwig` stops `go test` and the tests it is running, an
 - uses: actions/setup-go@v5
   with:
     go-version: stable
-- run: go run github.com/kai0310/earwig/cmd/earwig@latest -race --min=80
+- run: go run github.com/kai0310/gest/cmd/gest@latest -race --min=80
 ```

@@ -5,7 +5,7 @@ package names
 import (
 	"testing"
 
-	. "github.com/kai0310/earwig"
+	. "github.com/kai0310/gest"
 )
 
 func TestNames(t *testing.T) {

@@ -5,7 +5,7 @@ package failing
 import (
 	"testing"
 
-	. "github.com/kai0310/earwig"
+	. "github.com/kai0310/gest"
 )
 
 type user struct {

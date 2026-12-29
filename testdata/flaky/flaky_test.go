@@ -4,7 +4,7 @@ package flaky
 import (
 	"testing"
 
-	. "github.com/kai0310/earwig"
+	. "github.com/kai0310/gest"
 )
 
 var runs int

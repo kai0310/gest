@@ -8,9 +8,9 @@ In between, `It`, `Describe` and the hooks only record what you wrote. When the 
 
 ## Finding the test without `t`
 
-`Expect(x)` has no `t`, yet it must fail the right test. Go runs every subtest on a goroutine of its own, so earwig remembers which test runs on which goroutine, and `Expect` looks up the goroutine it is called on.
+`Expect(x)` has no `t`, yet it must fail the right test. Go runs every subtest on a goroutine of its own, so gest remembers which test runs on which goroutine, and `Expect` looks up the goroutine it is called on.
 
-Go has no public API for the id of a goroutine. earwig reads it from the first line of `runtime.Stack`, as other libraries that need it do. If a future Go version changed that text, the tests of earwig would fail, and a fix would be needed before earwig works with that version.
+Go has no public API for the id of a goroutine. gest reads it from the first line of `runtime.Stack`, as other libraries that need it do. If a future Go version changed that text, the tests of gest would fail, and a fix would be needed before gest works with that version.
 
 ## Limits
 
@@ -22,7 +22,7 @@ Go has no public API for the id of a goroutine. earwig reads it from the first l
 - **Code between the tests.** The body of the test function runs once, before any test. Code written between two `It`s does not run between them.
 - **Shared variables.** Tests are closures and share the variables around them. For parallel tests, use [`Let`](writing-tests.md#parallel-tests).
 - **`With` and slices.** `With([]int{1, 2})` is one argument. Spread the values, or use `Rows`.
-- **Platforms.** The tests of earwig have run on macOS so far. Linux and Windows run in CI; Windows is not verified yet.
+- **Platforms.** The tests of gest have run on macOS so far. Linux and Windows run in CI; Windows is not verified yet.
 
 ## Dot imports and linters
 
@@ -33,7 +33,7 @@ The examples dot-import the package, which is what makes `It(...)` and `Expect(.
 
   ```toml
   [rule.dot-imports]
-  arguments = [{ allowedPackages = ["github.com/kai0310/earwig", "github.com/kai0310/earwig/laravel"] }]
+  arguments = [{ allowedPackages = ["github.com/kai0310/gest", "github.com/kai0310/gest/laravel"] }]
   ```
 
   In `.golangci.yml` of golangci-lint v2, as this repository does:
@@ -46,14 +46,14 @@ The examples dot-import the package, which is what makes `It(...)` and `Expect(.
           - name: dot-imports
             arguments:
               - allowedPackages:
-                  - github.com/kai0310/earwig
-                  - github.com/kai0310/earwig/laravel
+                  - github.com/kai0310/gest
+                  - github.com/kai0310/gest/laravel
   ```
 
 A dot import brings these names into the test package: `Suite`, `It`, `Test`, `Todo`, `Describe`, `BeforeEach`, `AfterEach`, `BeforeAll`, `AfterAll`, `Expect`, `Expectation`, `Let`, `This`, `Rows`, `Dataset` and `Case`. A declaration of your own with one of these names, at the top level of the same package, does not compile. If that gets in the way, import the package with a name instead:
 
 ```go
-import e "github.com/kai0310/earwig"
+import e "github.com/kai0310/gest"
 
 e.It("starts empty", func() {
 	e.Expect(c.Items()).ToBeEmpty()

@@ -3,7 +3,7 @@ package only
 import (
 	"testing"
 
-	. "github.com/kai0310/earwig"
+	. "github.com/kai0310/gest"
 )
 
 func TestOnly(t *testing.T) {

@@ -13,7 +13,7 @@ import (
 	"testing"
 	"time"
 
-	. "github.com/kai0310/earwig"
+	. "github.com/kai0310/gest"
 )
 
 type result struct {
@@ -21,7 +21,7 @@ type result struct {
 	out, errors string
 }
 
-func earwigRun(args ...string) result {
+func gestRun(args ...string) result {
 	var out, errs bytes.Buffer
 	code := run(args, &out, &errs)
 
@@ -34,10 +34,10 @@ func TestCommand(t *testing.T) {
 	defer Suite(t)()
 
 	It("shows failures with the source", func() {
-		r := earwigRun("../../testdata/failing", "-count=1")
+		r := gestRun("../../testdata/failing", "-count=1")
 		Expect(r.code).ToBe(1)
 		Expect(r.out).ToContain(
-			" FAIL  github.com/kai0310/earwig/testdata/failing",
+			" FAIL  github.com/kai0310/gest/testdata/failing",
 			"⨯ TestFailing › it reports the line of the caller",
 			"✓ TestFailing › it passes and/or has a slash",
 			"- TestFailing › it is skipped → not ready",
@@ -49,18 +49,18 @@ func TestCommand(t *testing.T) {
 		Expect(r.out).ToMatch(`➜ +\d+ │ +Expect\(1 \+ 1\)\.ToBe\(3\)`)
 	})
 	It("points at the failure, not at a log before it", func() {
-		r := earwigRun("../../testdata/logs", "-count=1")
+		r := gestRun("../../testdata/logs", "-count=1")
 		Expect(r.code).ToBe(1)
 		Expect(r.out).ToContain(
 			"➜   18 │         Expect(1).ToBe(2)",
-			" OUTPUT  github.com/kai0310/earwig/testdata/logs TestLogs",
+			" OUTPUT  github.com/kai0310/gest/testdata/logs TestLogs",
 			"logs_test.go:14: a log of the parent",
 			"1 failed",
 		).Not.ToContain("2 failed", "⨯ TestLogs\n")
 	})
 
 	It("keeps names with a slash apart", func() {
-		r := earwigRun("../../testdata/names", "-count=1")
+		r := gestRun("../../testdata/names", "-count=1")
 		Expect(r.out).ToContain(
 			"✓ TestNames › it routes with api\n",
 			"✓ TestNames › it routes with api/v1\n",
@@ -72,7 +72,7 @@ func TestCommand(t *testing.T) {
 	})
 
 	It("shows every run of a test that runs twice", func() {
-		r := earwigRun("../../testdata/flaky", "-count=2")
+		r := gestRun("../../testdata/flaky", "-count=2")
 		Expect(r.code).ToBe(1)
 		Expect(r.out).ToContain(
 			"⨯ TestFlaky › it fails on the first run only",
@@ -83,7 +83,7 @@ func TestCommand(t *testing.T) {
 	})
 
 	It("gives a panic to the parallel test that panicked", func() {
-		r := earwigRun("../../testdata/crash", "-count=1", "-run", "TestParallelCrash")
+		r := gestRun("../../testdata/crash", "-count=1", "-run", "TestParallelCrash")
 		Expect(r.code).ToBe(1)
 		Expect(r.out).ToContain(
 			"⨯ TestParallelCrash › it panics\n",
@@ -94,48 +94,48 @@ func TestCommand(t *testing.T) {
 	})
 
 	It("shows a timeout with the test that did not finish", func() {
-		r := earwigRun("../../testdata/slow", "-count=1", "-timeout", "1s")
+		r := gestRun("../../testdata/slow", "-count=1", "-timeout", "1s")
 		Expect(r.code).ToBe(1)
 		Expect(r.out).ToContain("? TestSlow → did not finish", "1 did not finish")
 		Expect(r.out).ToMatch(`FAILED .* TestSlow\n +panic: test timed out after 1s`)
 	})
 
 	It("hides passing tests when compact", func() {
-		r := earwigRun("--compact", "../../testdata/only")
+		r := gestRun("--compact", "../../testdata/only")
 		Expect(r.code).ToBe(0)
 		Expect(r.out).ToContain(" PASS ", "1 skipped, 1 passed").Not.ToContain("✓")
 	})
 	It("shows build errors", func() {
-		r := earwigRun("../../testdata/broken")
+		r := gestRun("../../testdata/broken")
 		Expect(r.code).ToBe(1)
 		Expect(r.out + r.errors).ToContain("undefined: undefined")
 		Expect(r.out).ToContain("1 could not be tested")
 	})
 	It("shows panics", func() {
-		r := earwigRun("../../testdata/crash", "-run", "TestCrash")
+		r := gestRun("../../testdata/crash", "-run", "TestCrash")
 		Expect(r.code).ToBe(1)
 		Expect(r.out).ToContain("⨯ TestCrash › panics", "panic: boom", "1 failed")
 		Expect(r.out).ToMatch(`FAILED .* TestCrash › panics\n +panic: boom`)
 	})
 	It("fails for a package that does not exist", func() {
-		r := earwigRun("./missing")
+		r := gestRun("./missing")
 		Expect(r.code).Not.ToBe(0)
 		Expect(r.out + r.errors).ToContain("missing")
 	})
 	Describe("coverage", func() {
 		It("passes at the minimum", func() {
-			r := earwigRun("--min=100", "../../examples/cart")
+			r := gestRun("--min=100", "../../examples/cart")
 			Expect(r.out).ToContain("100.0% total")
 			Expect(r.code).ToBe(0)
 		})
 		It("fails below the minimum", func() {
-			r := earwigRun("--min=100", "../../examples/cart", "-run", "TestNothing")
+			r := gestRun("--min=100", "../../examples/cart", "-run", "TestNothing")
 			Expect(r.out).ToContain("below the minimum of 100.0%")
 			Expect(r.code).ToBe(1)
 		})
 		It("keeps the profile when asked", func() {
 			path := filepath.Join(This().TempDir(), "cover.out")
-			r := earwigRun("-coverprofile="+path, "../../examples/cart")
+			r := gestRun("-coverprofile="+path, "../../examples/cart")
 			Expect(r.out).ToContain("100.0% total")
 			content, err := os.ReadFile(path)
 			Expect(err).ToBeNil()
@@ -154,20 +154,20 @@ func TestCommand(t *testing.T) {
 	})
 }
 
-// Stopping earwig alone, as kill does, leaves no test running.
+// Stopping gest alone, as kill does, leaves no test running.
 func TestTermination(t *testing.T) {
 	defer Suite(t)()
 
 	It("stops the running tests", func() {
 		t := This()
 		dir := t.TempDir()
-		bin, started := filepath.Join(dir, "earwig"), filepath.Join(dir, "started")
+		bin, started := filepath.Join(dir, "gest"), filepath.Join(dir, "started")
 		if out, err := exec.Command("go", "build", "-o", bin, ".").CombinedOutput(); err != nil {
 			t.Fatalf("%v\n%s", err, out)
 		}
 		var out bytes.Buffer
 		cmd := exec.Command(bin, "-count=1", "../../testdata/slow")
-		cmd.Env = append(os.Environ(), "EARWIG_STARTED="+started)
+		cmd.Env = append(os.Environ(), "GEST_STARTED="+started)
 		cmd.Stdout = &out
 		if err := cmd.Start(); err != nil {
 			t.Fatal(err)
@@ -264,8 +264,8 @@ func TestMinimumIsComparedAsShown(t *testing.T) {
 }
 
 func TestVersion(t *testing.T) {
-	r := earwigRun("--version")
-	if r.code != 0 || !strings.HasPrefix(r.out, "earwig ") {
+	r := gestRun("--version")
+	if r.code != 0 || !strings.HasPrefix(r.out, "gest ") {
 		t.Errorf("%d %q", r.code, r.out)
 	}
 }

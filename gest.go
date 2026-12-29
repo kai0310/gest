@@ -1,4 +1,4 @@
-// Package earwig lets you write Go tests in the style of Pest.
+// Package gest lets you write Go tests in the style of Pest.
 //
 // Dot-import the package and start each test function with defer Suite(t)():
 //
@@ -13,7 +13,7 @@
 // It, Test and Describe only register tests. They run, in order, when the test
 // function returns. Every test is an ordinary subtest, so go test flags such
 // as -run, -race and -cover, and editor integrations, keep working.
-package earwig
+package gest
 
 import (
 	"fmt"
@@ -82,7 +82,7 @@ func Suite(t *testing.T) func() {
 	t.Cleanup(func() {
 		if !ran {
 			defining.Delete(id)
-			fmt.Fprintln(t.Output(), "earwig: no tests ran; write defer Suite(t)() with both pairs of parentheses")
+			fmt.Fprintln(t.Output(), "gest: no tests ran; write defer Suite(t)() with both pairs of parentheses")
 			t.Fail()
 		}
 	})

@@ -5,7 +5,7 @@ package mistakes
 import (
 	"testing"
 
-	. "github.com/kai0310/earwig"
+	. "github.com/kai0310/gest"
 )
 
 func TestNotAFunc(t *testing.T) {

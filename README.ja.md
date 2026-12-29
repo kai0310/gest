@@ -1,9 +1,9 @@
-# earwig
+# gest
 
 [Pest](https://pestphp.com/) のように書ける、Go のテスト用ライブラリです。[English](README.md)
 
 ```go
-import . "github.com/kai0310/earwig"
+import . "github.com/kai0310/gest"
 
 func TestCart(t *testing.T) {
 	defer Suite(t)()
@@ -31,7 +31,7 @@ func TestCart(t *testing.T) {
 結果を Pest のように表示するコマンドも付いています。
 
 ```
-   PASS  github.com/kai0310/earwig/examples/cart
+   PASS  github.com/kai0310/gest/examples/cart
   ✓ TestCart › it starts empty
   ✓ TestCart › with two apples › it adds up the total
   … TestCart › applies a coupon → TODO
@@ -48,13 +48,13 @@ func TestCart(t *testing.T) {
 Go 1.25 以上が必要です。
 
 ```sh
-go get github.com/kai0310/earwig
-go install github.com/kai0310/earwig/cmd/earwig@latest   # コマンド（なくても使えます）
+go get github.com/kai0310/gest
+go install github.com/kai0310/gest/cmd/gest@latest   # コマンド（なくても使えます）
 ```
 
 ## Pest との対応
 
-| Pest | earwig |
+| Pest | gest |
 |---|---|
 | `it()` / `test()` / `describe()` | `It()` / `Test()` / `Describe()` |
 | `beforeEach()` / `afterEach()` / `beforeAll()` / `afterAll()` | `BeforeEach()` / `AfterEach()` / `BeforeAll()` / `AfterAll()` |
@@ -80,7 +80,7 @@ Go の決まりで、Pest と違う点が 2 つあります。
 
 - [テストの書き方](docs/writing-tests.md): フック、データセット、スキップ、並行実行
 - [検証](docs/expectations.md): `To…` の一覧
-- [コマンド](docs/cli.md): `earwig`、カバレッジ、CI
+- [コマンド](docs/cli.md): `gest`、カバレッジ、CI
 - [Laravel Go](docs/laravel.md): `Get("/")`、`ActingAs(&user)`、factory、DB の検証
 - [Pest から来た人へ](docs/coming-from-pest.md)
 - [仕組みと制限](docs/how-it-works.md)

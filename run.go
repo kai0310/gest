@@ -1,4 +1,4 @@
-package earwig
+package gest
 
 import (
 	"fmt"

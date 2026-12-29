@@ -1,4 +1,4 @@
-/earwig
-/cmd/earwig/earwig
+/gest
+/cmd/gest/gest
 *.out
 .DS_Store

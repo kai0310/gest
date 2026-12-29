@@ -19,7 +19,7 @@ package cart_test
 import (
 	"testing"
 
-	. "github.com/kai0310/earwig"
+	. "github.com/kai0310/gest"
 )
 
 func TestCart(t *testing.T) {

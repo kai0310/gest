@@ -1,4 +1,4 @@
-# earwig
+# gest
 
 [Pest](https://pestphp.com/)-style tests for Go.
 
@@ -23,7 +23,7 @@ it('rejects a quantity below one', function (int $quantity) {
 todo('applies a coupon');
 ```
 
-**earwig**
+**gest**
 
 ```go
 func TestCart(t *testing.T) {
@@ -47,13 +47,13 @@ func TestCart(t *testing.T) {
 }
 ```
 
-The Go side needs one import, `import . "github.com/kai0310/earwig"`, and one line per test function, `defer Suite(t)()`.
+The Go side needs one import, `import . "github.com/kai0310/gest"`, and one line per test function, `defer Suite(t)()`.
 
-earwig sits on top of `go test`. Every `It` is an ordinary subtest, so `-run`, `-race`, `-cover`, your editor's test buttons and your existing tests all keep working. The library has no dependencies outside the standard library.
+gest sits on top of `go test`. Every `It` is an ordinary subtest, so `-run`, `-race`, `-cover`, your editor's test buttons and your existing tests all keep working. The library has no dependencies outside the standard library.
 
 It comes with a runner that prints results the way Pest does:
 
-![The earwig command runs the tests of a package and shows a failed expectation with the lines around it](docs/demo.gif)
+![The gest command runs the tests of a package and shows a failed expectation with the lines around it](docs/demo.gif)
 
 When a test fails, it shows the difference and the line:
 
@@ -72,20 +72,22 @@ When a test fails, it shows the difference and the line:
 ```
 
 > [!NOTE]
-> earwig is at v0. The API may still change before v1. It is an independent project, not affiliated with Pest or Laravel.
+> gest was called earwig until v0.1.0. The name follows Jest and Pest, with the G of Go.
+>
+> gest is at v0. The API may still change before v1. It is an independent project, not affiliated with Pest or Laravel.
 
 ## Install
 
 Requires Go 1.25 or later.
 
 ```sh
-go get github.com/kai0310/earwig
-go install github.com/kai0310/earwig/cmd/earwig@latest   # the runner, optional
+go get github.com/kai0310/gest
+go install github.com/kai0310/gest/cmd/gest@latest   # the runner, optional
 ```
 
-## From Pest to earwig
+## From Pest to gest
 
-| Pest | earwig |
+| Pest | gest |
 |---|---|
 | `it()` / `test()` / `describe()` | `It()` / `Test()` / `Describe()` |
 | `beforeEach()` / `afterEach()` / `beforeAll()` / `afterAll()` | `BeforeEach()` / `AfterEach()` / `BeforeAll()` / `AfterAll()` |
@@ -109,11 +111,11 @@ Two things differ because of Go:
 
 - [Writing tests](docs/writing-tests.md): suites, hooks, datasets, skipping, parallel tests
 - [Expectations](docs/expectations.md): every `To…` method
-- [The runner](docs/cli.md): `earwig`, coverage, CI
+- [The runner](docs/cli.md): `gest`, coverage, CI
 - [Laravel Go](docs/laravel.md): `Get("/")`, `ActingAs(&user)`, factories and database assertions
 - [Coming from Pest](docs/coming-from-pest.md): what maps to what, and what does not exist
 - [How it works](docs/how-it-works.md): the design, its limits, and linter settings
-- API reference: [pkg.go.dev/github.com/kai0310/earwig](https://pkg.go.dev/github.com/kai0310/earwig)
+- API reference: [pkg.go.dev/github.com/kai0310/gest](https://pkg.go.dev/github.com/kai0310/gest)
 
 [日本語の README](README.ja.md)
 
@@ -123,8 +125,8 @@ With the `laravel` package, a test of a [Laravel Go](https://go.laravel.com) app
 
 ```go
 import (
-	. "github.com/kai0310/earwig"
-	. "github.com/kai0310/earwig/laravel"
+	. "github.com/kai0310/gest"
+	. "github.com/kai0310/gest/laravel"
 )
 
 func TestDashboard(t *testing.T) {
@@ -148,7 +150,7 @@ It is a module of its own, because Laravel Go needs Go 1.27. See [Laravel Go](do
 
 ## Good to know
 
-- `Expect` takes no `t`. earwig finds the running test from the goroutine it is called on. This works in the test, in hooks and in goroutines the test starts. The few cases where it cannot work are listed in [How it works](docs/how-it-works.md#limits).
+- `Expect` takes no `t`. gest finds the running test from the goroutine it is called on. This works in the test, in hooks and in goroutines the test starts. The few cases where it cannot work are listed in [How it works](docs/how-it-works.md#limits).
 - A failed expectation stops the test, like `t.Fatal`.
 - Tests share the variables around them, as closures do. Tests marked `.Parallel()` should take their values from [`Let`](docs/writing-tests.md#parallel-tests) instead.
 - The tests have run on macOS only so far. Linux and Windows run in CI.

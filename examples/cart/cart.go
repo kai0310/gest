@@ -1,4 +1,4 @@
-// Package cart is a small example to show how earwig is used.
+// Package cart is a small example to show how gest is used.
 package cart
 
 import "errors"

@@ -1,4 +1,4 @@
-package earwig
+package gest
 
 import (
 	"errors"
@@ -140,20 +140,20 @@ func on[T any](got T, check func(e *exp[T])) func(testing.TB, bool) {
 // A mistake in the test fails with Not too.
 func TestMisuseAlwaysFails(t *testing.T) {
 	for want, check := range map[string]func(t testing.TB, not bool){
-		"ToBe cannot compare []int":                          on([]int{1}, func(e *exp[[]int]) { e.ToBe([]int{1}) }),
-		"ToBeTrue cannot be used with int":                   on(1, func(e *exp[int]) { e.ToBeTrue() }),
-		"ToHaveCount cannot be used with int":                on(1, func(e *exp[int]) { e.ToHaveCount(1) }),
-		"ToContain needs int, not string":                    on([]int{1}, func(e *exp[[]int]) { e.ToContain("1") }),
-		"ToContain on a string needs strings":                on("1", func(e *exp[string]) { e.ToContain(1) }),
-		"ToContain needs at least one value":                 on("1", func(e *exp[string]) { e.ToContain() }),
-		"ToHaveKey needs string, not int":                    on(map[string]int{}, func(e *exp[map[string]int]) { e.ToHaveKey(1) }),
-		"ToMatch: error parsing regexp":                      on("a", func(e *exp[string]) { e.ToMatch("(") }),
-		"ToBeGreaterThanOrEqual cannot compare earwig.point": on(point{}, func(e *exp[point]) { e.ToBeGreaterThanOrEqual(point{}) }),
-		"ToMatchError cannot be used with int":               on(1, func(e *exp[int]) { e.ToMatchError(fs.ErrExist) }),
-		"ToHaveProperty needs int, not string":               on(point{}, func(e *exp[point]) { e.ToHaveProperty("X", "1") }),
-		"a panic is matched with a string":                   on(func() {}, func(e *exp[func()]) { e.ToThrow(1) }),
-		"ToHaveKey cannot use []int as a key":                on(map[any]int{1: 1}, func(e *exp[map[any]int]) { e.ToHaveKey([]int{1}) }),
-		"ToThrow needs a non-nil func without parameters":    on(1, func(e *exp[int]) { e.ToThrow() }),
+		"ToBe cannot compare []int":                        on([]int{1}, func(e *exp[[]int]) { e.ToBe([]int{1}) }),
+		"ToBeTrue cannot be used with int":                 on(1, func(e *exp[int]) { e.ToBeTrue() }),
+		"ToHaveCount cannot be used with int":              on(1, func(e *exp[int]) { e.ToHaveCount(1) }),
+		"ToContain needs int, not string":                  on([]int{1}, func(e *exp[[]int]) { e.ToContain("1") }),
+		"ToContain on a string needs strings":              on("1", func(e *exp[string]) { e.ToContain(1) }),
+		"ToContain needs at least one value":               on("1", func(e *exp[string]) { e.ToContain() }),
+		"ToHaveKey needs string, not int":                  on(map[string]int{}, func(e *exp[map[string]int]) { e.ToHaveKey(1) }),
+		"ToMatch: error parsing regexp":                    on("a", func(e *exp[string]) { e.ToMatch("(") }),
+		"ToBeGreaterThanOrEqual cannot compare gest.point": on(point{}, func(e *exp[point]) { e.ToBeGreaterThanOrEqual(point{}) }),
+		"ToMatchError cannot be used with int":             on(1, func(e *exp[int]) { e.ToMatchError(fs.ErrExist) }),
+		"ToHaveProperty needs int, not string":             on(point{}, func(e *exp[point]) { e.ToHaveProperty("X", "1") }),
+		"a panic is matched with a string":                 on(func() {}, func(e *exp[func()]) { e.ToThrow(1) }),
+		"ToHaveKey cannot use []int as a key":              on(map[any]int{1: 1}, func(e *exp[map[any]int]) { e.ToHaveKey([]int{1}) }),
+		"ToThrow needs a non-nil func without parameters":  on(1, func(e *exp[int]) { e.ToThrow() }),
 	} {
 		for _, not := range []bool{false, true} {
 			if got := failure(func(t testing.TB) { check(t, not) }); !strings.HasPrefix(got, want) {

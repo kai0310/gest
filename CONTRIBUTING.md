@@ -24,7 +24,7 @@ Files under `testdata` are left out of formatting and linting: they misuse the l
 
 | | |
 |---|---|
-| `earwig.go` | `Suite`, registering tests and groups, hooks, reporting misuse |
+| `gest.go` | `Suite`, registering tests and groups, hooks, reporting misuse |
 | `case.go` | `Case`: datasets and the modifiers such as `Skip` and `Only` |
 | `run.go` | running the registered tests as subtests |
 | `current.go`, `goroutine.go` | finding the running test from the goroutine; `This`, `Let` |
@@ -32,7 +32,7 @@ Files under `testdata` are left out of formatting and linting: they misuse the l
 | `convert.go` | comparing and converting values of different types |
 | `throw.go` | catching and matching panics |
 | `format.go` | how values and differences are shown in failures |
-| `cmd/earwig` | the runner: `options.go` reads the arguments, `report.go` collects the events of `go test`, `printer.go` and `coverage.go` show them, `signals.go` stops `go test` |
+| `cmd/gest` | the runner: `options.go` reads the arguments, `report.go` collects the events of `go test`, `printer.go` and `coverage.go` show them, `signals.go` stops `go test` |
 | `laravel` | helpers for Laravel Go, a module of its own |
 | `examples` | examples that are run as tests |
 | `testdata` | tests that fail on purpose; the real tests run them and check the output |

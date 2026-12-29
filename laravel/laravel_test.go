@@ -17,8 +17,8 @@ import (
 	"go.laravel.com/routing"
 	"go.laravel.com/web"
 
-	. "github.com/kai0310/earwig"
-	. "github.com/kai0310/earwig/laravel"
+	. "github.com/kai0310/gest"
+	. "github.com/kai0310/gest/laravel"
 )
 
 type Member struct {

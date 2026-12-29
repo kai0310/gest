@@ -8,7 +8,7 @@ import (
 	"syscall"
 )
 
-// forwarder passes a request to stop earwig on to go test, so that earwig can
+// forwarder passes a request to stop gest on to go test, so that gest can
 // still print what ran so far.
 type forwarder struct {
 	mu sync.Mutex
@@ -20,7 +20,7 @@ type forwarder struct {
 	done    chan struct{}
 }
 
-// forwardSignals starts to catch the signals that stop earwig.
+// forwardSignals starts to catch the signals that stop gest.
 func forwardSignals() *forwarder {
 	f := &forwarder{signals: make(chan os.Signal, 1), done: make(chan struct{})}
 	signal.Notify(f.signals, os.Interrupt, syscall.SIGTERM)

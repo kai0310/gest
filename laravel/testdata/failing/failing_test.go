@@ -12,8 +12,8 @@ import (
 	"go.laravel.com/factory"
 	"go.laravel.com/laraveltest"
 
-	. "github.com/kai0310/earwig"
-	. "github.com/kai0310/earwig/laravel"
+	. "github.com/kai0310/gest"
+	. "github.com/kai0310/gest/laravel"
 )
 
 type Flight struct {

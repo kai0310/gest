@@ -5,7 +5,7 @@ package logs
 import (
 	"testing"
 
-	. "github.com/kai0310/earwig"
+	. "github.com/kai0310/gest"
 )
 
 func TestLogs(t *testing.T) {

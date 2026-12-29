@@ -1,6 +1,6 @@
-// Command earwig runs go test and prints the results the way Pest does.
+// Command gest runs go test and prints the results the way Pest does.
 //
-//	earwig [--compact] [--coverage] [--min=80] [--no-color] [packages and go test flags]
+//	gest [--compact] [--coverage] [--min=80] [--no-color] [packages and go test flags]
 package main
 
 import (
@@ -23,7 +23,7 @@ func main() {
 func run(args []string, stdout, stderr io.Writer) int {
 	o, err := parse(args)
 	if err != nil {
-		fmt.Fprintln(stderr, "earwig:", err)
+		fmt.Fprintln(stderr, "gest:", err)
 
 		return 2
 	}
@@ -33,14 +33,14 @@ func run(args []string, stdout, stderr io.Writer) int {
 		return 0
 	}
 	if o.version {
-		fmt.Fprintln(stdout, "earwig", version())
+		fmt.Fprintln(stdout, "gest", version())
 
 		return 0
 	}
 
 	profile, cleanup, err := coverProfile(o)
 	if err != nil {
-		fmt.Fprintln(stderr, "earwig:", err)
+		fmt.Fprintln(stderr, "gest:", err)
 
 		return 2
 	}
@@ -62,7 +62,7 @@ func run(args []string, stdout, stderr io.Writer) int {
 		err = cmd.Start()
 	}
 	if err != nil {
-		fmt.Fprintln(stderr, "earwig:", err)
+		fmt.Fprintln(stderr, "gest:", err)
 
 		return 2
 	}
@@ -81,7 +81,7 @@ func run(args []string, stdout, stderr io.Writer) int {
 	if o.coverage {
 		cover, err := readCoverage(profile)
 		if err != nil {
-			fmt.Fprintln(stderr, "earwig: no coverage was written:", err)
+			fmt.Fprintln(stderr, "gest: no coverage was written:", err)
 
 			return max(code, 1)
 		}
@@ -99,7 +99,7 @@ func coverProfile(o options) (path string, cleanup func(), err error) {
 	if !o.coverage || o.profile != "" {
 		return o.profile, func() {}, nil
 	}
-	dir, err := os.MkdirTemp("", "earwig-")
+	dir, err := os.MkdirTemp("", "gest-")
 	if err != nil {
 		return "", nil, err
 	}

@@ -64,7 +64,7 @@ func TestCart(t *testing.T) {
 
 ## What changes
 
-| In Pest | In earwig | Why |
+| In Pest | In gest | Why |
 |---|---|---|
 | A file is a suite | A `func TestXxx(t *testing.T)` that starts with `defer Suite(t)()` is a suite | `go test` only runs functions with that name |
 | `$this->cart` | A variable declared in the test function, or [`Let`](writing-tests.md#parallel-tests) for parallel tests | Go has no dynamic properties |
@@ -78,9 +78,9 @@ func TestCart(t *testing.T) {
 | `->with('emails')` (shared datasets) | a variable: `var emails = Rows{...}` and `.With(emails)` | |
 | `->skip()`, `->only()`, `->todo()` | `.Skip()`, `.Only()`, `.Todo()` | |
 | `->repeat(3)` | `go test -count=3` | |
-| `./vendor/bin/pest` | `go test ./...` or [`earwig`](cli.md) | |
+| `./vendor/bin/pest` | `go test ./...` or [`gest`](cli.md) | |
 | `--parallel` | `go test` runs packages in parallel already; `.Parallel()` runs tests of a package in parallel | |
-| `--coverage --min=80` | `earwig --min=80` | |
+| `--coverage --min=80` | `gest --min=80` | |
 | `--filter` | `-run` | |
 | `tests/Pest.php` with `uses(...)` | [`Uses(...)` in an `init` function](laravel.md#setup), for Laravel Go | |
 | `get('/')->assertOk()`, `actingAs($user)` | [`Get("/").AssertOK()`, `ActingAs(&user)`](laravel.md) | |
