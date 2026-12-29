@@ -56,6 +56,6 @@ A dot import brings these names into the test package: `Suite`, `It`, `Test`, `T
 import e "github.com/kai0310/gest"
 
 e.It("starts empty", func() {
-	e.Expect(c.Items()).ToBeEmpty()
+    e.Expect(c.Items()).ToBeEmpty()
 })
 ```

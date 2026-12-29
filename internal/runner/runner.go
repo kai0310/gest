@@ -1,7 +1,6 @@
-// Command gest runs go test and prints the results the way Pest does.
-//
-//	gest [--compact] [--coverage] [--min=80] [--no-color] [packages and go test flags]
-package main
+// Package runner is the gest command: it runs go test and prints the results
+// the way Pest does.
+package runner
 
 import (
 	"bufio"
@@ -16,8 +15,10 @@ import (
 	"time"
 )
 
-func main() {
-	os.Exit(run(os.Args[1:], os.Stdout, os.Stderr))
+// Run runs go test with the arguments of the gest command, prints the results
+// and returns the exit code.
+func Run(args []string, stdout, stderr io.Writer) int {
+	return run(args, stdout, stderr)
 }
 
 func run(args []string, stdout, stderr io.Writer) int {
@@ -38,6 +39,18 @@ func run(args []string, stdout, stderr io.Writer) int {
 		return 0
 	}
 
+	testArgs, any, err := choose(o)
+	if err != nil {
+		fmt.Fprintln(stderr, "gest:", err)
+
+		return 2
+	}
+	if !any {
+		fmt.Fprintln(stdout, "\n  No packages to test.")
+
+		return 0
+	}
+
 	profile, cleanup, err := coverProfile(o)
 	if err != nil {
 		fmt.Fprintln(stderr, "gest:", err)
@@ -54,8 +67,9 @@ func run(args []string, stdout, stderr io.Writer) int {
 	defer signals.stop()
 
 	started := time.Now()
-	cmd := exec.Command("go", append(goArgs, o.args...)...)
+	cmd := exec.Command("go", append(goArgs, testArgs...)...)
 	cmd.Stderr = stderr
+	cmd.Env = append(os.Environ(), o.env...)
 	isolate(cmd)
 	pipe, err := cmd.StdoutPipe()
 	if err == nil {
@@ -69,7 +83,7 @@ func run(args []string, stdout, stderr io.Writer) int {
 
 	signals.to(cmd)
 
-	p := printer{w: stdout, color: !o.noColor && useColor(stdout), compact: o.compact}
+	p := printer{w: stdout, color: o.colors == "always" || o.colors == "auto" && useColor(stdout), compact: o.compact}
 	r := newReport(p.pkg)
 	read(pipe, r, stderr)
 	code := exitCode(cmd.Wait())
@@ -78,6 +92,15 @@ func run(args []string, stdout, stderr io.Writer) int {
 
 	p.failures(r, sourceDirs(r))
 	p.summary(r, time.Since(started), code != 0)
+	if o.slowest {
+		p.slowest(r)
+	}
+	if o.junit != "" {
+		if err := writeJUnit(o.junit, r); err != nil {
+			fmt.Fprintln(stderr, "gest: the JUnit file was not written:", err)
+			code = max(code, 1)
+		}
+	}
 	if o.coverage {
 		cover, err := readCoverage(profile)
 		if err != nil {
@@ -85,8 +108,14 @@ func run(args []string, stdout, stderr io.Writer) int {
 
 			return max(code, 1)
 		}
-		if !p.coverage(cover, o.min) {
+		if !p.coverage(cover, o.min, o.exactly) {
 			code = max(code, 1)
+		}
+		if o.html != "" {
+			if out, err := exec.Command("go", "tool", "cover", "-html="+profile, "-o", o.html).CombinedOutput(); err != nil {
+				fmt.Fprintln(stderr, "gest: the coverage page was not written:", strings.TrimSpace(string(out)))
+				code = max(code, 1)
+			}
 		}
 	}
 

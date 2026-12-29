@@ -12,15 +12,65 @@ go install github.com/kai0310/gest/cmd/gest@latest
 gest                              # tests ./...
 gest -race -count=1               # flags only: still ./...
 gest ./cart -run TestCart -race   # everything else is passed to go test
-gest --compact                    # only packages, failures and the summary
-gest --coverage                   # coverage of each package
-gest --min=80                     # fail when the total coverage is below 80%
-gest -coverprofile=cover.out      # also keep the coverage profile
-gest --no-color
+gest -p --filter "starts empty"   # the flags of Pest
+gest --coverage --min=80
 gest --version
 ```
 
 Arguments that `gest` does not know are passed to `go test` as they are, so packages, `-run`, `-race`, `-count`, `-tags`, `-timeout` and the rest work as usual.
+
+## Flags
+
+The flags have the names they have in Pest. A value follows its flag after `=` or as the next argument.
+
+| Flag | What it does |
+|---|---|
+| **Choosing tests** | |
+| `--filter=PATTERN` | runs the tests whose name matches; see [choosing which tests run](writing-tests.md#choosing-which-tests-run) |
+| `--exclude-filter=PATTERN` | leaves out the tests whose name matches |
+| `--group=NAME`, `--exclude-group=NAME` | runs, or leaves out, the tests of a [named group](writing-tests.md#named-groups); several with commas |
+| `--todos` | lists the tests that are still to be written, without running the others |
+| `--dirty` | tests the packages that have uncommitted changes in a Go file. A module nested in this one is left out |
+| `--shard=INDEX/TOTAL` | tests one part of the packages, such as `--shard=1/4`, to split a suite over CI jobs |
+| `--ci` | fails when a test is marked with `Only()`; the same as setting `CI=true` |
+| **Running** | |
+| `--parallel`, `-p` | tests packages in parallel. `go test` already does, so this changes nothing; see below |
+| `--processes=N` | tests `N` packages at a time (`go test -p N`) |
+| `--bail`, `--stop-on-failure` | stops at the first failure (`go test -failfast`) |
+| `--order-by=random` | runs the tests in random order (`go test -shuffle=on`) |
+| `--random-order-seed=N` | runs them in the random order of seed `N` (`go test -shuffle=N`) |
+| **Reporting** | |
+| `--compact` | prints only packages, failures and the summary |
+| `--profile` | lists the ten slowest tests |
+| `--colors=never\|always\|auto` | when to use colors; `--no-color` is `--colors=never` |
+| `--log-junit=FILE` | writes the results as JUnit XML |
+| **Coverage** | |
+| `--coverage` | prints the coverage of each package |
+| `--min=N` | fails when the total coverage is below `N` percent |
+| `--exactly=N` | fails when the total coverage is not `N` percent |
+| `--coverage-html=FILE` | writes the coverage as an HTML page (`go tool cover -html`) |
+| `-coverprofile=FILE` | also keeps the coverage profile |
+
+### Parallel
+
+In Pest, `--parallel` runs test files in several processes. The counterpart in Go is the package: `go test` builds one test program per package and runs as many of them at a time as there are CPUs, without being asked. So `gest -p` and `gest --parallel` are accepted and change nothing, and `--processes=N` sets how many run at a time.
+
+`-p` and `-parallel` are also flags of `go test`, where they take a number. Given a number, as in `-p 4` or `-parallel=4`, they are passed to `go test` as before.
+
+Within one package, tests run one after another unless they are marked with [`.Parallel()`](writing-tests.md#parallel-tests). `gest` does not make them parallel by itself: tests of one package share the variables of their test function, so that would break tests that are correct today.
+
+### Flags of Pest that are not there
+
+| Pest | Instead |
+|---|---|
+| `--retry` | not there yet. `go test` has no record of what failed last time |
+| `--watch` | not there. Use a file watcher that runs `gest` |
+| `--mutate`, `--arch`, `--type-coverage`, `--update-snapshots` | no mutation, architecture or snapshot testing |
+| `--testsuite`, `--test-directory`, `--configuration` | pass packages: `gest ./tests/feature` |
+| `--list-tests` | `go test -list .` lists the test functions |
+| `--stop-on-warning`, `--fail-on-risky`, `--display-deprecations`, … | Go tests have no warnings, risky tests, notices or deprecations |
+| `--coverage-clover`, `--coverage-cobertura`, … | `-coverprofile=FILE`, and a converter for the format you need |
+| `--teamcity`, `--testdox` | `--log-junit=FILE`, or `go test -json` |
 
 ## What it prints
 
@@ -64,7 +114,7 @@ Build errors and panics are shown as failures of the package or the test. A pani
    92.1% total
 ```
 
-The total counts statements across all the packages tested. `--min` and `-coverprofile=FILE` turn `--coverage` on.
+The total counts statements across all the packages tested. `--min`, `--exactly`, `--coverage-html` and `-coverprofile=FILE` turn `--coverage` on.
 
 ## Exit status
 

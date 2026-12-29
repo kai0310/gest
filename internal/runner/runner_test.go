@@ -1,4 +1,4 @@
-package main
+package runner
 
 import (
 	"bytes"
@@ -100,6 +100,106 @@ func TestCommand(t *testing.T) {
 		Expect(r.out).ToMatch(`FAILED .* TestSlow\n +panic: test timed out after 1s`)
 	})
 
+	It("runs the tests a filter names, and hides the functions it empties", func() {
+		r := gestRun("../../testdata/selection", "--filter", "receipt", "-count=1")
+		Expect(r.code).ToBe(0)
+		Expect(r.out).ToContain("✓ TestCart › checkout › it sends a receipt").
+			Not.ToContain("TestUser", "starts empty", "skipped")
+	})
+
+	It("runs a group without another", func() {
+		r := gestRun("../../testdata/selection", "--group=payments", "--exclude-group", "slow", "-count=1")
+		Expect(r.code).ToBe(1)
+		Expect(r.out).ToContain("it sends a receipt", "⨯ TestUser › it is charged").
+			Not.ToContain("charges the card", "TestUser › it signs in")
+	})
+
+	It("lists the todos without running the rest", func() {
+		r := gestRun("../../testdata/selection", "--todos", "-count=1")
+		Expect(r.code).ToBe(0)
+		Expect(r.out).ToContain("… TestCart › applies a coupon → TODO", "1 todo").Not.ToContain("TestUser")
+	})
+
+	It("stops at the first failure with --bail", func() {
+		r := gestRun("../../testdata/selection", "--bail", "--exclude-filter=TestCart", "-count=1")
+		Expect(r.out).ToContain("⨯ TestUser › it is charged").Not.ToContain("TestPlain")
+	})
+
+	It("lists the slowest tests", func() {
+		r := gestRun("../../testdata/slow", "--profile", "-count=1", "-timeout", "1s")
+		Expect(r.out).ToContain("Top 10 slowest tests:")
+	})
+
+	It("writes JUnit XML", func() {
+		file := filepath.Join(This().TempDir(), "junit.xml")
+		gestRun("../../testdata/selection", "--log-junit", file, "-count=1")
+		data, err := os.ReadFile(file)
+		Expect(err).ToBeNil()
+		Expect(string(data)).ToContain(
+			`<testsuite name="github.com/kai0310/gest/testdata/selection" tests="9" failures="1" skipped="1"`,
+			`<testcase name="TestUser › it is charged"`,
+			`<failure message="selection_test.go:33: expected 1">`,
+			`<skipped message="TODO">`,
+		)
+	})
+
+	It("tests one shard of the packages", func() {
+		one := gestRun("../../testdata/selection", "../../examples/cart", "--shard=1/2", "-count=1")
+		two := gestRun("../../testdata/selection", "../../examples/cart", "--shard=2/2", "-count=1")
+		Expect(one.out).ToContain("examples/cart").Not.ToContain("testdata/selection")
+		Expect(two.out).ToContain("testdata/selection").Not.ToContain("examples/cart")
+		Expect(gestRun("../../examples/cart", "--shard=2/2").out).ToContain("No packages to test.")
+	})
+
+	It("fails when the coverage is not exactly what is asked", func() {
+		Expect(gestRun("../../examples/cart", "--exactly=100", "-count=1").code).ToBe(0)
+		r := gestRun("../../examples/cart", "--exactly=50", "-count=1")
+		Expect(r.code).ToBe(1)
+		Expect(r.out).ToContain("not exactly 50.0%")
+	})
+
+	It("writes the coverage as a page", func() {
+		file := filepath.Join(This().TempDir(), "cover.html")
+		r := gestRun("../../examples/cart", "--coverage-html", file, "-count=1")
+		Expect(r.code).ToBe(0)
+		data, err := os.ReadFile(file)
+		Expect(err).ToBeNil()
+		Expect(string(data)).ToContain("<html", "cart.go")
+	})
+
+	It("tests the packages with uncommitted changes", func() {
+		dir := This().TempDir()
+		write := func(name, text string) {
+			Expect(os.MkdirAll(filepath.Dir(filepath.Join(dir, name)), 0o755)).ToBeNil()
+			Expect(os.WriteFile(filepath.Join(dir, name), []byte(text), 0o644)).ToBeNil()
+		}
+		git := func(args ...string) {
+			cmd := exec.Command("git", append([]string{"-c", "user.name=t", "-c", "user.email=t@example.com", "-c", "commit.gpgsign=false"}, args...)...)
+			cmd.Dir = dir
+			out, err := cmd.CombinedOutput()
+			Expect(err).ToBeNil()
+			_ = out
+		}
+		write("go.mod", "module dirty\n\ngo 1.25\n")
+		write("clean/clean_test.go", "package clean\n\nimport \"testing\"\n\nfunc TestClean(t *testing.T) {}\n")
+		write("changed/changed_test.go", "package changed\n\nimport \"testing\"\n\nfunc TestChanged(t *testing.T) {}\n")
+		git("init", "-q")
+		git("add", ".")
+		git("commit", "-q", "-m", "first")
+		This().Chdir(dir)
+
+		Expect(gestRun("--dirty").out).ToContain("No packages to test.")
+
+		write("changed/changed_test.go", "package changed\n\nimport \"testing\"\n\nfunc TestChangedAgain(t *testing.T) {}\n")
+		write("fresh/fresh_test.go", "package fresh\n\nimport \"testing\"\n\nfunc TestFresh(t *testing.T) {}\n")
+		// A module of its own inside this one cannot be tested from here.
+		write("nested/go.mod", "module nested\n\ngo 1.25\n")
+		write("nested/nested_test.go", "package nested\n\nimport \"testing\"\n\nfunc TestNested(t *testing.T) {}\n")
+		r := gestRun("--dirty", "-count=1")
+		Expect(r.code).ToBe(0)
+		Expect(r.out).ToContain("dirty/changed", "dirty/fresh", "TestChangedAgain").Not.ToContain("dirty/clean", "nested")
+	})
+
 	It("hides passing tests when compact", func() {
 		r := gestRun("--compact", "../../testdata/only")
 		Expect(r.code).ToBe(0)
@@ -162,7 +262,7 @@ func TestTermination(t *testing.T) {
 		t := This()
 		dir := t.TempDir()
 		bin, started := filepath.Join(dir, "gest"), filepath.Join(dir, "started")
-		if out, err := exec.Command("go", "build", "-o", bin, ".").CombinedOutput(); err != nil {
+		if out, err := exec.Command("go", "build", "-o", bin, "../../cmd/gest").CombinedOutput(); err != nil {
 			t.Fatalf("%v\n%s", err, out)
 		}
 		var out bytes.Buffer
@@ -206,13 +306,37 @@ func TestParse(t *testing.T) {
 		{[]string{"-v", "-args", "-x"}, []string{"-v", "./...", "-args", "-x"}},
 		{[]string{"--compact", "./a", "-run", "X", "-json"}, []string{"./a", "-run", "X"}},
 		{[]string{"./a", "-args", "--compact"}, []string{"./a", "-args", "--compact"}},
+		// Pest's -p and --parallel take no value; with a number they are the flags of go test.
+		{[]string{"-p"}, []string{"./..."}},
+		{[]string{"-p", "./a"}, []string{"./a"}},
+		{[]string{"--parallel", "--compact"}, []string{"./..."}},
+		{[]string{"-p", "4"}, []string{"-p", "4", "./..."}},
+		{[]string{"-p=4", "./a"}, []string{"-p=4", "./a"}},
+		{[]string{"--parallel=4"}, []string{"--parallel=4", "./..."}},
+		{[]string{"-parallel", "4", "./a"}, []string{"-parallel", "4", "./a"}},
+		{[]string{"--processes=3", "./a"}, []string{"-p=3", "./a"}},
+		{[]string{"--processes", "3"}, []string{"-p=3", "./..."}},
+		{[]string{"--bail", "./a"}, []string{"-failfast", "./a"}},
+		{[]string{"--stop-on-failure"}, []string{"-failfast", "./..."}},
+		{[]string{"--order-by=random"}, []string{"-shuffle=on", "./..."}},
+		{[]string{"--random-order-seed", "7"}, []string{"-shuffle=7", "./..."}},
+		{[]string{"--filter", "a b", "./a"}, []string{"./a"}},
+		{[]string{"--filter=a", "-run", "X"}, []string{"-run", "X", "./..."}},
 	} {
 		o, err := parse(c.in)
 		if err != nil || !slices.Equal(o.args, c.want) {
 			t.Errorf("%q: %q %v", c.in, o.args, err)
 		}
 	}
-	for _, bad := range []string{"--min", "--min=x", "--min=NaN", "--min=101", "-coverprofile"} {
+	o, err := parse([]string{"--filter", "a b", "--exclude-filter=c", "--group=x,y", "--exclude-group", "z", "--todos", "--ci", "--shard=2/3", "--colors=never"})
+	want := []string{"GEST_FILTER=a b", "GEST_EXCLUDE_FILTER=c", "GEST_GROUP=x,y", "GEST_EXCLUDE_GROUP=z", "GEST_TODOS=1", "CI=true"}
+	if err != nil || !slices.Equal(o.env, want) || o.shard != 2 || o.shards != 3 || o.colors != "never" {
+		t.Errorf("%+v %v", o, err)
+	}
+	for _, bad := range []string{
+		"--min", "--min=x", "--min=NaN", "--min=101", "-coverprofile", "--exactly=x", "--filter", "--processes=0",
+		"--order-by=size", "--random-order-seed=x", "--shard=3/2", "--shard=0/2", "--shard=x", "--colors=blue",
+	} {
 		if _, err := parse([]string{bad}); err == nil {
 			t.Errorf("%s must be refused", bad)
 		}
@@ -255,10 +379,10 @@ func TestFailedAt(t *testing.T) {
 func TestMinimumIsComparedAsShown(t *testing.T) {
 	var out bytes.Buffer
 	p := printer{w: &out}
-	if !p.coverage(map[string]covered{"a": {hit: 2, all: 3}}, 66.7) {
+	if !p.coverage(map[string]covered{"a": {hit: 2, all: 3}}, 66.7, -1) {
 		t.Errorf("66.7%% must not be below 66.7:\n%s", out.String())
 	}
-	if p.coverage(map[string]covered{"a": {hit: 2, all: 3}}, 66.8) {
+	if p.coverage(map[string]covered{"a": {hit: 2, all: 3}}, 66.8, -1) {
 		t.Error("66.7% must be below 66.8")
 	}
 }

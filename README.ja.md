@@ -6,23 +6,23 @@
 import . "github.com/kai0310/gest"
 
 func TestCart(t *testing.T) {
-	defer Suite(t)()
+    defer Suite(t)()
 
-	var c *cart.Cart
+    var c *cart.Cart
 
-	BeforeEach(func() {
-		c = cart.New()
-	})
+    BeforeEach(func() {
+        c = cart.New()
+    })
 
-	It("starts empty", func() {
-		Expect(c.Items()).ToBeEmpty()
-	})
+    It("starts empty", func() {
+        Expect(c.Items()).ToBeEmpty()
+    })
 
-	It("rejects a quantity below one", func(quantity int) {
-		Expect(c.Add("apple", 150, quantity)).ToMatchError(cart.ErrQuantity)
-	}).With(0, -1)
+    It("rejects a quantity below one", func(quantity int) {
+        Expect(c.Add("apple", 150, quantity)).ToMatchError(cart.ErrQuantity)
+    }).With(0, -1)
 
-	Todo("applies a coupon")
+    Todo("applies a coupon")
 }
 ```
 

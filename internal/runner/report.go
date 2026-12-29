@@ -1,4 +1,4 @@
-package main
+package runner
 
 import (
 	"encoding/json"
@@ -156,7 +156,14 @@ func (p *pkg) test(name string) *test {
 	return t
 }
 
+// notSelected is what a test function of the library reports when --filter,
+// --group or --todos leaves it no tests. It is not worth a line.
+const notSelected = "gest: no test here matches the selection"
+
 func (p *pkg) close() {
+	p.tests = slices.DeleteFunc(p.tests, func(t *test) bool {
+		return t.children == 0 && t.result == "skip" && t.reason() == notSelected
+	})
 	for _, t := range p.tests {
 		if t.result == "" {
 			// A panic or a timeout ended the package while the test ran.

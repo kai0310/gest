@@ -1,10 +1,12 @@
-package main
+package runner
 
 import (
+	"cmp"
 	"fmt"
 	"io"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"time"
 )
@@ -179,5 +181,30 @@ func (p printer) summary(r *report, took time.Duration, failed bool) {
 	p.line(p.paint(dim, "Duration:"), fmt.Sprintf("%.2fs", took.Seconds()))
 	if failed {
 		p.line(p.paint(dim, "Result:  "), p.paint(onRed, " FAIL "))
+	}
+}
+
+// slowest lists the ten tests that took the longest, as Pest's --profile does.
+func (p printer) slowest(r *report) {
+	type timed struct {
+		pkg  string
+		test *test
+	}
+	var all []timed
+	for _, pkg := range r.packages {
+		for _, t := range pkg.leaves() {
+			if t.elapsed > 0 {
+				all = append(all, timed{pkg.name, t})
+			}
+		}
+	}
+	slices.SortStableFunc(all, func(a, b timed) int { return cmp.Compare(b.test.elapsed, a.test.elapsed) })
+	fmt.Fprintln(p.w)
+	p.line(p.paint(bold, "Top 10 slowest tests:"))
+	if len(all) == 0 {
+		p.line(p.paint(dim, "no test took a measurable time"))
+	}
+	for _, t := range all[:min(len(all), 10)] {
+		p.line(fmt.Sprintf("%6.2fs", t.test.elapsed), p.paint(dim, t.pkg), strings.Join(t.test.path(), p.paint(dim, " › ")))
 	}
 }

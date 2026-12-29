@@ -31,34 +31,34 @@ it('applies a coupon')->todo();
 
 ```go
 func TestCart(t *testing.T) {
-	defer Suite(t)()
+    defer Suite(t)()
 
-	var c *cart.Cart
+    var c *cart.Cart
 
-	BeforeEach(func() {
-		c = cart.New()
-	})
+    BeforeEach(func() {
+        c = cart.New()
+    })
 
-	It("starts empty", func() {
-		Expect(c.Items()).ToBeEmpty()
-	})
+    It("starts empty", func() {
+        Expect(c.Items()).ToBeEmpty()
+    })
 
-	It("adds", func(a, b, sum int) {
-		Expect(a + b).ToBe(sum).Not.ToBe(0)
-	}).With(Rows{
-		{1, 2, 3},
-		{2, 3, 5},
-	})
+    It("adds", func(a, b, sum int) {
+        Expect(a + b).ToBe(sum).Not.ToBe(0)
+    }).With(Rows{
+        {1, 2, 3},
+        {2, 3, 5},
+    })
 
-	Describe("with two apples", func() {
-		BeforeEach(func() { c.Add("apple", 150, 2) })
+    Describe("with two apples", func() {
+        BeforeEach(func() { c.Add("apple", 150, 2) })
 
-		It("adds up the total", func() {
-			Expect(c.Total()).ToBe(300)
-		})
-	})
+        It("adds up the total", func() {
+            Expect(c.Total()).ToBe(300)
+        })
+    })
 
-	It("applies a coupon").Todo()
+    It("applies a coupon").Todo()
 }
 ```
 
@@ -79,9 +79,11 @@ func TestCart(t *testing.T) {
 | `->skip()`, `->only()`, `->todo()` | `.Skip()`, `.Only()`, `.Todo()` | |
 | `->repeat(3)` | `go test -count=3` | |
 | `./vendor/bin/pest` | `go test ./...` or [`gest`](cli.md) | |
-| `--parallel` | `go test` runs packages in parallel already; `.Parallel()` runs tests of a package in parallel | |
-| `--coverage --min=80` | `gest --min=80` | |
-| `--filter` | `-run` | |
+| `->group('payments')` | `.Group("payments")` | |
+| `--parallel`, `-p` | `gest -p` is accepted and changes nothing: `go test` runs packages in parallel already. `.Parallel()` runs tests of a package in parallel | A package is Go's unit of isolation, as a process is Pest's |
+| `--filter`, `--group`, `--bail`, `--todos`, `--profile`, `--compact`, `--coverage --min=80`, `--shard=1/4`, `--log-junit` | the same flags on [`gest`](cli.md#flags) | |
+| `--ci` | `gest --ci` fails when an `Only()` is left behind, where Pest ignores it | A forgotten `Only()` should not pass quietly |
+| `php artisan test` | [`laravel test`](laravel.md#the-test-command), for Laravel Go | |
 | `tests/Pest.php` with `uses(...)` | [`Uses(...)` in an `init` function](laravel.md#setup), for Laravel Go | |
 | `get('/')->assertOk()`, `actingAs($user)` | [`Get("/").AssertOK()`, `ActingAs(&user)`](laravel.md) | |
 
@@ -92,4 +94,6 @@ func TestCart(t *testing.T) {
 - Mutation testing
 - Higher order tests (`it('…')->expect(…)->toBe(…)`)
 - Custom expectations (`expect()->extend()`). Write a function that calls `Expect`, or use `ToSatisfy`.
-- Watch mode
+- Watch mode, and `--retry`
+
+The flags of the `pest` command that have no counterpart are listed in [the runner](cli.md#flags-of-pest-that-are-not-there).

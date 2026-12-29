@@ -35,7 +35,7 @@ Expect(c.Total()).ToBe(300).And(c.Items()).ToHaveKey("apple")
 
 ```go
 Expect(prices).Each(func(price *Expectation[any]) {
-	price.ToBeGreaterThan(0)
+    price.ToBeGreaterThan(0)
 })
 ```
 

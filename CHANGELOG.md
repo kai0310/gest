@@ -4,6 +4,17 @@ All notable changes are listed here. The project follows [Semantic Versioning](h
 
 ## Unreleased
 
+### Added
+
+- The `gest` command takes the flags of Pest: `--filter`, `--exclude-filter`, `--group`, `--exclude-group`, `--todos`, `--dirty`, `--shard`, `--ci`, `--parallel` / `-p`, `--processes`, `--bail` / `--stop-on-failure`, `--order-by=random`, `--random-order-seed`, `--profile`, `--colors`, `--log-junit`, `--exactly` and `--coverage-html`. A value may follow its flag as the next argument.
+- `Case.Group` puts tests in named groups.
+- The environment variables `GEST_FILTER`, `GEST_EXCLUDE_FILTER`, `GEST_GROUP`, `GEST_EXCLUDE_GROUP` and `GEST_TODOS` choose which tests run, with `go test` as well.
+- `github.com/kai0310/gest/laravel/command`: a `test` command for Laravel Go applications, the counterpart of `php artisan test`.
+
+### Changed
+
+- `gest -p` and `gest --parallel` without a number are now Pest's flag. With a number they are still passed to `go test`.
+
 ## 0.2.0 - 2026-12-29
 
 ### Changed

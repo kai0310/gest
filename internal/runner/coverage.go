@@ -1,4 +1,4 @@
-package main
+package runner
 
 import (
 	"bufio"
@@ -64,7 +64,7 @@ func readCoverage(path string) (map[string]covered, error) {
 	return packages, scanner.Err()
 }
 
-func (p printer) coverage(packages map[string]covered, least float64) bool {
+func (p printer) coverage(packages map[string]covered, least, exactly float64) bool {
 	var total covered
 	fmt.Fprintln(p.w)
 	for _, name := range slices.Sorted(maps.Keys(packages)) {
@@ -73,15 +73,20 @@ func (p printer) coverage(packages map[string]covered, least float64) bool {
 		p.line(fmt.Sprintf("%5.1f%%", c.percent()), p.paint(dim, name))
 	}
 	// Compared as shown, so that 66.7% is not below a minimum of 66.7.
-	ok := math.Round(total.percent()*10)/10 >= least
+	shown := math.Round(total.percent()*10) / 10
+	problem := ""
+	switch {
+	case shown < least:
+		problem = fmt.Sprintf(" (below the minimum of %.1f%%)", least)
+	case exactly >= 0 && shown != math.Round(exactly*10)/10:
+		problem = fmt.Sprintf(" (not exactly %.1f%%)", exactly)
+	}
+	ok := problem == ""
 	style := green
 	if !ok {
 		style = red
 	}
-	text := p.paint(style, fmt.Sprintf("%5.1f%%", total.percent())) + " total"
-	if !ok {
-		text += p.paint(red, fmt.Sprintf(" (below the minimum of %.1f%%)", least))
-	}
+	text := p.paint(style, fmt.Sprintf("%5.1f%%", total.percent())) + " total" + p.paint(red, problem)
 	p.line(text)
 
 	return ok
