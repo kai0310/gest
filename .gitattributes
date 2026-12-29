@@ -1,0 +1,2 @@
+# Tests read source files and compare lines, so every checkout uses LF.
+* text=auto eol=lf
