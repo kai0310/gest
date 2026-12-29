@@ -194,6 +194,34 @@ func goTest(t *testing.T, env []string, pkg string) (string, error) {
 	return string(out), err
 }
 
+func TestSelection(t *testing.T) {
+	defer Suite(t)()
+
+	It("runs what the environment chooses", func(env string, ran, left []string) {
+		out, _ := goTest(This(), []string{env}, "./testdata/selection")
+		Expect(out).ToContain(toAny(ran)...).Not.ToContain(toAny(left)...)
+	}).With(Dataset{
+		"a filter":                   {"GEST_FILTER=receipt", []string{"it_sends_a_receipt", "checkout is set up", "--- SKIP: TestUser"}, []string{"it_starts_empty", "charges"}},
+		"a filter on a row":          {"GEST_FILTER=rounds with up", []string{"it_rounds_with_up"}, []string{"it_rounds_with_down", "checkout is set up"}},
+		"a filter that ignores case": {"GEST_FILTER=^testcart › IT STARTS", []string{"it_starts_empty"}, []string{"it_rounds"}},
+		"an excluded name":           {"GEST_EXCLUDE_FILTER=cart", []string{"--- SKIP: TestCart", "it_signs_in"}, []string{"cart is set up"}},
+		"a group":                    {"GEST_GROUP=slow", []string{"it_charges_the_card"}, []string{"it_sends_a_receipt", "it_is_charged"}},
+		"a group of a Describe":      {"GEST_GROUP=payments", []string{"it_charges_the_card", "it_sends_a_receipt", "it_is_charged"}, []string{"it_signs_in"}},
+		"an excluded group":          {"GEST_EXCLUDE_GROUP=payments", []string{"it_starts_empty", "it_signs_in"}, []string{"checkout", "it_is_charged"}},
+		"the todos":                  {"GEST_TODOS=1", []string{"--- SKIP: TestCart/applies_a_coupon"}, []string{"it_starts_empty", "cart is set up"}},
+		"text that is not a pattern": {"GEST_FILTER=(", []string{"--- SKIP: TestCart", "--- SKIP: TestUser"}, []string{"it_"}},
+	}).Parallel()
+}
+
+func toAny(texts []string) []any {
+	out := make([]any, len(texts))
+	for i, text := range texts {
+		out[i] = text
+	}
+
+	return out
+}
+
 func TestOnly(t *testing.T) {
 	defer Suite(t)()
 

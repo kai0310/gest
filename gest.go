@@ -103,6 +103,12 @@ func Suite(t *testing.T) func() {
 		if len(root.cases) == 0 {
 			fail(t, "no tests are defined; write defer Suite(t)() before them")
 		}
+		if s := selected(); s.active() {
+			root.narrow(s, t.Name(), Case{})
+			if len(root.cases) == 0 {
+				skip(t, notSelected)
+			}
+		}
 		only := root.marked(Case{})
 		if ci := os.Getenv("CI"); only && ci != "" && ci != "false" {
 			fail(t, "Only() must not be left in tests that run on CI")

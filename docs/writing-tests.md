@@ -17,17 +17,17 @@
 package cart_test
 
 import (
-	"testing"
+    "testing"
 
-	. "github.com/kai0310/gest"
+    . "github.com/kai0310/gest"
 )
 
 func TestCart(t *testing.T) {
-	defer Suite(t)()
+    defer Suite(t)()
 
-	It("starts empty", func() {
-		Expect(cart.New().Items()).ToBeEmpty()
-	})
+    It("starts empty", func() {
+        Expect(cart.New().Items()).ToBeEmpty()
+    })
 }
 ```
 
@@ -52,9 +52,9 @@ Test("an empty cart", func() { ... })  // runs as "an empty cart"
 
 ```go
 Describe("with two apples", func() {
-	BeforeEach(func() { ... })
+    BeforeEach(func() { ... })
 
-	It("adds up the total", func() { ... })
+    It("adds up the total", func() { ... })
 })
 ```
 
@@ -89,10 +89,10 @@ When a `BeforeEach` fails, the test fails and its body does not run. The `AfterE
 
 ```go
 It("adds", func(a, b, sum int) {
-	Expect(a + b).ToBe(sum)
+    Expect(a + b).ToBe(sum)
 }).With(Rows{
-	{1, 2, 3},
-	{2, 3, 5},
+    {1, 2, 3},
+    {2, 3, 5},
 })
 ```
 
@@ -106,10 +106,10 @@ Name the rows with a `Dataset`. They run in the order of their names:
 
 ```go
 Test("shipping is free from 5,000", func(total, fee int) {
-	Expect(cart.Shipping(total)).ToBe(fee)
+    Expect(cart.Shipping(total)).ToBe(fee)
 }).With(Dataset{
-	"just below": {4999, 500},
-	"exactly":    {5000, 0},
+    "just below": {4999, 500},
+    "exactly":    {5000, 0},
 })
 ```
 
@@ -117,8 +117,8 @@ Calling `With` again combines every row with every new row:
 
 ```go
 Test("every size in every color", func(size string, color string) { ... }).
-	With("S", "M", "L").
-	With("red", "blue")   // 6 runs
+    With("S", "M", "L").
+    With("red", "blue")   // 6 runs
 ```
 
 Rules for the values:
@@ -156,7 +156,7 @@ It is easy to commit an `Only` by accident, so a suite that contains one fails w
 
 ```go
 It("refuses a negative price", func() {
-	cart.MustAdd("apple", -1)
+    cart.MustAdd("apple", -1)
 }).Throws("price")
 ```
 
@@ -168,7 +168,7 @@ For a single call, use [`ToThrow`](expectations.md#errors-and-panics). For error
 It("renders the invoice", func() { ... }).Parallel()
 
 Describe("reports", func() {
-	...
+    ...
 }).Parallel()   // every test of the group
 ```
 
@@ -180,13 +180,13 @@ Tests share the variables around them. That is fine for tests that run one after
 c := Let(func() *cart.Cart { return cart.New() })
 
 It("starts empty", func() {
-	Expect(c().Items()).ToBeEmpty()
+    Expect(c().Items()).ToBeEmpty()
 }).Parallel()
 
 It("holds what was added", func() {
-	c().Add("apple", 150, 1)
+    c().Add("apple", 150, 1)
 
-	Expect(c().Items()).ToHaveKey("apple")
+    Expect(c().Items()).ToHaveKey("apple")
 }).Parallel()
 ```
 
@@ -198,9 +198,9 @@ It("holds what was added", func() {
 
 ```go
 It("writes the file", func() {
-	dir := This().TempDir()
-	This().Setenv("HOME", dir)
-	...
+    dir := This().TempDir()
+    This().Setenv("HOME", dir)
+    ...
 })
 ```
 
@@ -208,9 +208,50 @@ Inside `BeforeAll` and `AfterAll`, `This()` is the `T` of the enclosing scope.
 
 A failure is reported at the line of the `Expect` chain. In a helper function of your own, call `This().Helper()` to report the line of its caller instead.
 
-## Running a single test
+## Named groups
 
-Tests are subtests, so `-run` selects them. `go test` writes spaces in names as underscores:
+`Group` puts a test, or everything in a `Describe`, in one or more named groups:
+
+```go
+It("charges the card", func() { ... }).Group("payments", "slow")
+
+Describe("checkout", func() { ... }).Group("payments")
+```
+
+```sh
+gest --group=payments --exclude-group=slow
+```
+
+## Choosing which tests run
+
+With the [`gest` command](cli.md):
+
+```sh
+gest --filter "starts empty"          # tests whose name matches
+gest --exclude-filter "with two apples"
+gest --group=payments
+gest --todos                          # only list what is still to be written
+```
+
+The name a filter is matched against is the one `gest` prints, such as `TestCart › with two apples › it adds up the total`. The filter is a regular expression that ignores case, as in Pest. A test function that is left with no tests is not shown.
+
+The command sets environment variables that the library reads, so the same works with plain `go test`:
+
+| Variable | Flag |
+|---|---|
+| `GEST_FILTER` | `--filter` |
+| `GEST_EXCLUDE_FILTER` | `--exclude-filter` |
+| `GEST_GROUP` | `--group` |
+| `GEST_EXCLUDE_GROUP` | `--exclude-group` |
+| `GEST_TODOS=1` | `--todos` |
+
+```sh
+GEST_FILTER="starts empty" go test ./cart
+```
+
+These choose among tests written with gest. An ordinary `func TestXxx` without a `Suite` still runs; leave it out with `-run` or `-skip`.
+
+Tests are subtests too, so `-run` of `go test` selects them as well. `go test` writes spaces in names as underscores:
 
 ```sh
 go test -run 'TestCart/it_starts_empty' ./cart

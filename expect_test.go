@@ -7,6 +7,7 @@ import (
 	"math"
 	"reflect"
 	"runtime"
+	"slices"
 	"strconv"
 	"strings"
 	"testing"
@@ -220,6 +221,69 @@ func TestEachAndAnd(t *testing.T) {
 		expect(t, []int{1, 0}).Each(func(e *Expectation[any]) { e.ToBeGreaterThan(0) })
 	}); !strings.HasPrefix(got, "expected 0\n") {
 		t.Errorf("%q", got)
+	}
+}
+
+func TestNarrow(t *testing.T) {
+	suite := func() *group {
+		leaf := func(name string, groups ...string) *Case { return &Case{name: name, groups: groups} }
+		inner := &group{cases: []*Case{leaf("it charges the card", "slow"), leaf("it sends a receipt")}}
+
+		return &group{cases: []*Case{
+			leaf("it starts empty"),
+			{name: "checkout", group: inner, groups: []string{"payments"}},
+			{name: "it rounds", rows: []row{{label: "up"}, {label: "down"}}},
+			{name: "applies a coupon", skipped: true, reason: todo},
+		}}
+	}
+	names := func(g *group) []string {
+		var out []string
+		var walk func(g *group, prefix string)
+		walk = func(g *group, prefix string) {
+			for _, c := range g.cases {
+				switch {
+				case c.group != nil:
+					walk(c.group, prefix+c.name+" › ")
+				case c.rows != nil:
+					for _, r := range c.rows {
+						out = append(out, prefix+c.name+" with "+r.label)
+					}
+				default:
+					out = append(out, prefix+c.name)
+				}
+			}
+		}
+		walk(g, "")
+
+		return out
+	}
+	for name, c := range map[string]struct {
+		s    selection
+		want []string
+	}{
+		"a filter":             {selection{filter: pattern("receipt")}, []string{"checkout › it sends a receipt"}},
+		"a filter on the path": {selection{filter: pattern("^TestCart › it starts")}, []string{"it starts empty"}},
+		"a filter on a row":    {selection{filter: pattern("rounds with up")}, []string{"it rounds with up"}},
+		"an excluded name":     {selection{exclude: pattern("checkout|rounds|coupon")}, []string{"it starts empty"}},
+		"a group":              {selection{groups: []string{"slow"}}, []string{"checkout › it charges the card"}},
+		"an inherited group":   {selection{groups: []string{"payments"}, excludeGroups: []string{"slow"}}, []string{"checkout › it sends a receipt"}},
+		"the todos":            {selection{todos: true}, []string{"applies a coupon"}},
+		"not a pattern":        {selection{filter: pattern("(")}, nil},
+		"nothing":              {selection{filter: pattern("no such test")}, nil},
+	} {
+		t.Run(name, func(t *testing.T) {
+			g := suite()
+			g.narrow(c.s, "TestCart", Case{})
+			if got := names(g); !slices.Equal(got, c.want) {
+				t.Errorf("got %q, want %q", got, c.want)
+			}
+			if !c.s.active() {
+				t.Error("the selection must be active")
+			}
+		})
+	}
+	if (selection{}).active() || pattern("") != nil {
+		t.Error("no selection must not be active")
 	}
 }
 

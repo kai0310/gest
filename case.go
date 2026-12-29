@@ -19,7 +19,11 @@ type Case struct {
 
 	reason string
 	thrown []any
+	groups []string
 }
+
+// todo is the reason a test that is still to be written is skipped with.
+const todo = "TODO"
 
 // Rows is a dataset. Each row holds the arguments of one run of the test.
 type Rows [][]any
@@ -111,7 +115,7 @@ func (c *Case) SkipIf(when bool, reason ...string) *Case {
 }
 
 // Todo skips the test and reports it as a todo.
-func (c *Case) Todo() *Case { return c.Skip("TODO") }
+func (c *Case) Todo() *Case { return c.Skip(todo) }
 
 // Only runs just this test, or the tests of this group, within its Suite.
 //
@@ -145,6 +149,15 @@ func (c *Case) Throws(wants ...any) *Case {
 	return c
 }
 
+// Group puts the test, or the tests of this group, in the named groups. Run
+// one group with gest --group=name or GEST_GROUP=name, and leave one out with
+// gest --exclude-group=name or GEST_EXCLUDE_GROUP=name.
+func (c *Case) Group(names ...string) *Case {
+	c.groups = append(c.groups, names...)
+
+	return c
+}
+
 func (c *Case) mustBeTest(name string) {
 	if c.group != nil {
 		panic(misused("%s cannot be used on Describe", name))
@@ -156,6 +169,7 @@ func (c *Case) inherit(outer Case) Case {
 	n := *c
 	n.only = n.only || outer.only
 	n.parallel = n.parallel || outer.parallel
+	n.groups = slices.Concat(outer.groups, n.groups)
 	if outer.skipped {
 		n.skipped, n.reason = true, outer.reason
 	}
