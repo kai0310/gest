@@ -4,10 +4,7 @@
 
 If you know Pest, you already know how to read this:
 
-<table>
-<tr><th>Pest</th><th>earwig</th></tr>
-<tr>
-<td>
+**Pest**
 
 ```php
 beforeEach(function () {
@@ -26,8 +23,7 @@ it('rejects a quantity below one', function (int $quantity) {
 todo('applies a coupon');
 ```
 
-</td>
-<td>
+**earwig**
 
 ```go
 func TestCart(t *testing.T) {
@@ -50,10 +46,6 @@ func TestCart(t *testing.T) {
 	Todo("applies a coupon")
 }
 ```
-
-</td>
-</tr>
-</table>
 
 The Go side needs one import, `import . "github.com/kai0310/earwig"`, and one line per test function, `defer Suite(t)()`.
 
