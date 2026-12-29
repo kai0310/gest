@@ -16,7 +16,7 @@ The repository holds two modules, and they are tagged separately:
 3. Tag the root module and push the tag:
 
    ```sh
-   git tag v0.1.0
+   git tag -m "v0.1.0" v0.1.0
    git push origin v0.1.0
    ```
 
@@ -28,7 +28,7 @@ The repository holds two modules, and they are tagged separately:
    go mod tidy
    go test ./...
    git commit -am "chore: require earwig v0.1.0 in the laravel module"
-   git tag laravel/v0.1.0
+   git tag -m "laravel/v0.1.0" laravel/v0.1.0
    git push origin main laravel/v0.1.0
    ```
 
