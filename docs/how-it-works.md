@@ -36,7 +36,19 @@ The examples dot-import the package, which is what makes `It(...)` and `Expect(.
   arguments = [{ allowedPackages = ["github.com/kai0310/earwig", "github.com/kai0310/earwig/laravel"] }]
   ```
 
-  golangci-lint runs revive with settings of its own; see its documentation for where the same rule goes.
+  In `.golangci.yml` of golangci-lint v2, as this repository does:
+
+  ```yaml
+  linters:
+    settings:
+      revive:
+        rules:
+          - name: dot-imports
+            arguments:
+              - allowedPackages:
+                  - github.com/kai0310/earwig
+                  - github.com/kai0310/earwig/laravel
+  ```
 
 A dot import brings these names into the test package: `Suite`, `It`, `Test`, `Todo`, `Describe`, `BeforeEach`, `AfterEach`, `BeforeAll`, `AfterAll`, `Expect`, `Expectation`, `Let`, `This`, `Rows`, `Dataset` and `Case`. A declaration of your own with one of these names, at the top level of the same package, does not compile. If that gets in the way, import the package with a name instead:
 

@@ -1,0 +1,53 @@
+# golangci-lint v2. Run it with `make lint`; `make fmt` rewrites the files.
+# The laravel directory is a module of its own and reads this file too.
+version: "2"
+
+run:
+  # The root module supports Go 1.25. Do not suggest newer syntax.
+  go: "1.25"
+
+formatters:
+  enable:
+    - gofumpt
+    - goimports
+  settings:
+    goimports:
+      local-prefixes:
+        - github.com/kai0310/earwig
+  exclusions:
+    paths:
+      # Tests check the line numbers of these files.
+      - testdata
+
+linters:
+  default: standard
+  enable:
+    - copyloopvar
+    - errorlint
+    - gocritic
+    - godot
+    - intrange
+    - misspell
+    - nolintlint
+    - revive
+    - unconvert
+    - unparam
+    - usestdlibvars
+  settings:
+    errcheck:
+      # Writing to the terminal or to the log of a test.
+      exclude-functions:
+        - fmt.Fprint
+        - fmt.Fprintf
+        - fmt.Fprintln
+    revive:
+      rules:
+        - name: dot-imports
+          arguments:
+            - allowedPackages:
+                - github.com/kai0310/earwig
+                - github.com/kai0310/earwig/laravel
+  exclusions:
+    paths:
+      # Fixtures that fail or misuse the library on purpose.
+      - testdata
