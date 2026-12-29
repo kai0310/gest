@@ -3,7 +3,7 @@ module github.com/kai0310/earwig/laravel
 go 1.27
 
 require (
-	github.com/kai0310/earwig v0.0.0
+	github.com/kai0310/earwig v0.1.0
 	go.laravel.com v0.7.0
 )
 
@@ -48,5 +48,3 @@ require (
 	modernc.org/memory v1.12.1 // indirect
 	modernc.org/sqlite v1.62.0 // indirect
 )
-
-replace github.com/kai0310/earwig => ..
