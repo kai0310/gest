@@ -1,6 +1,6 @@
 # Coming from Pest
 
-## Side by side
+## The same test in Pest and gest
 
 ```php
 beforeEach(function () {
